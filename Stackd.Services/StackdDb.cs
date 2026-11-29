@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Stackd.Entities;
+using Stackd.Services.Seeding;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Reflection.Metadata;
@@ -15,6 +16,20 @@ namespace Stackd.Services
         public DbSet<User> Users { get; set; }
         public DbSet<Ticket> Tickets { get; set; }
 
+        //AC 991786295 - Component and Review tables
+        public DbSet<Component> Components { get; set; }
+        public DbSet<ComponentProCon> ComponentProCons { get; set; }
+        public DbSet<ComponentLink> ComponentLinks { get; set; }
+        public DbSet<Tag> Tags { get; set; }
+        public DbSet<ComponentTag> ComponentTags { get; set; }
+        public DbSet<ComponentDependency> ComponentDependencies { get; set; }
+        public DbSet<Review> Reviews { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            //AC 991786295 - seeds the components, their pros/cons, links, tags, dependencies, and reviews
+            modelBuilder.SeedComponentsAndReviews();
+        }
 
     }
 }
