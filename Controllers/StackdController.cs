@@ -16,11 +16,18 @@ namespace Stackd.Operations.Controllers
         //This creates the reference to the user service class (dependency injection)
         private IUserServices _userServices;
 
+        //AC 991786295 - component and review services (dependency injection)
+        private IComponentServices _componentServices;
+        private IReviewServices _reviewServices;
+
         //constructor to pass all the services classes implementations
-        public StackdController(ITicketServices ticketServices, IUserServices userServices)
+        public StackdController(ITicketServices ticketServices, IUserServices userServices,
+            IComponentServices componentServices, IReviewServices reviewServices)
         {
             _ticketServices = ticketServices;
             _userServices = userServices;
+            _componentServices = componentServices;
+            _reviewServices = reviewServices;
         }
 
         //This is the ticket portion:
