@@ -1,7 +1,17 @@
+using Microsoft.EntityFrameworkCore;
+using Stackd.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Register the shared db context (connection string is in appsettings.json)
+builder.Services.AddDbContext<StackdDb>(option => option.UseSqlite(builder.Configuration.GetConnectionString("SQLiteConn")));
+
+// AC 991786295 - register the component and review services
+builder.Services.AddScoped<IComponentServices, ComponentRepository>();
+builder.Services.AddScoped<IReviewServices, ReviewRepository>();
 
 var app = builder.Build();
 
