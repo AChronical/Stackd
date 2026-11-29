@@ -26,5 +26,24 @@ namespace Stackd.Services
 
         //returns every tag
         IEnumerable<Tag> GetAllTags();
+
+        //returns the components that depend on this component ("Used by")
+        IEnumerable<Component> GetDependents(int componentId);
+
+        //returns every distinct component type (e.g. "Language", "Library")
+        IEnumerable<string> GetComponentTypes();
+
+        //returns the tags of several components at once, keyed by component id (used by the search cards)
+        Dictionary<int, List<Tag>> GetTagsForComponents(IEnumerable<int> componentIds);
+
+        //searches and sorts components.
+        //query: text matched against name, description, and tag names (empty = everything)
+        //types: only components of one of these types (empty = any type)
+        //tagIds + matchAllTags: components with ALL of these tags (true) or ANY of them (false) (empty = any tags)
+        //sort: "relevance", "popular", "score_desc", "score_asc", "userscore_desc", "userscore_asc"
+        //ignoreUnreviewed: for score sorts, leave out components with no reviews (otherwise they count as 5)
+        //take: how many results to return (the total count is returned too)
+        ComponentSearchResult SearchComponents(string? query, IEnumerable<string> types, IEnumerable<int> tagIds,
+            bool matchAllTags, string sort, bool ignoreUnreviewed, int take);
     }
 }
