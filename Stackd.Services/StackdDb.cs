@@ -29,6 +29,14 @@ namespace Stackd.Services
         {
             //AC 991786295 - seeds the components, their pros/cons, links, tags, dependencies, and reviews
             modelBuilder.SeedComponentsAndReviews();
+
+
+            base.OnModelCreating(modelBuilder);
+
+            // Anica Janjic 991799177
+            //this is used to seed the ticket and user data
+            modelBuilder.SeedUsers();
+            modelBuilder.SeedTickets();
         }
 
     }

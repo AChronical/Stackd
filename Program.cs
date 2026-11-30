@@ -13,6 +13,11 @@ builder.Services.AddDbContext<StackdDb>(option => option.UseSqlite(builder.Confi
 builder.Services.AddScoped<IComponentServices, ComponentRepository>();
 builder.Services.AddScoped<IReviewServices, ReviewRepository>();
 
+// Anica Janjic 991799177
+//I registered the user and ticket services classes
+builder.Services.AddScoped<IUserServices, UserRepository>();
+builder.Services.AddScoped<ITicketServices, TicketRepository>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
