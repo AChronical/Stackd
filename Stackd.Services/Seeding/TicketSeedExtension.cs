@@ -35,7 +35,7 @@ namespace Stackd.Services.Seeding
                 {
                     TicketId = 3,
                     Title = "Missing Tool: MongoDb",
-                    Description = "Please add MongoDB under NoSQL databases along with document-model pros and cons.",
+                    Description = "Please add MongoDB under databases along with document-model pros and cons.",
                     Status = "Resolved",
                     UserId = 1
                 }
