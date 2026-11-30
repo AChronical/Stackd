@@ -1,0 +1,120 @@
+@model Stackd.Models.DiscoverViewModel
+@{
+    //AC 991786295
+    //Discover / search page. The whole form is a GET, so every filter lives in the URL.
+    ViewData["Title"] = "Discover";
+
+    //"Load more" link: same search, 100 more results, jumping to the first new card
+    var loadMoreParams = new List<KeyValuePair<string, string?>>();
+    if (!string.IsNullOrWhiteSpace(Model.Query)) loadMoreParams.Add(new("q", Model.Query));
+    foreach (var type in Model.SelectedTypes) loadMoreParams.Add(new("types", type));
+    foreach (var tagId in Model.SelectedTagIds) loadMoreParams.Add(new("tags", tagId.ToString()));
+    if (Model.MatchAllTags) loadMoreParams.Add(new("all", "true"));
+    loadMoreParams.Add(new("sort", Model.Sort));
+    if (Model.IgnoreUnreviewed) loadMoreParams.Add(new("ignoreUnreviewed", "true"));
+    loadMoreParams.Add(new("show", (Model.Show + 100).ToString()));
+    var loadMoreUrl = Url.Action("Discover", "Stackd") + QueryString.Create(loadMoreParams) + "#result-" + (Model.Show + 1);
+}
+
+<h1>Discover</h1>
+
+<form method="get" asp-controller="Stackd" asp-action="Discover" class="mb-4">
+    <div class="input-group mb-3">
+        <input class="form-control" type="search" name="q" value="@Model.Query" placeholder="Search components" />
+        <button class="btn btn-primary" type="submit">Search</button>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label class="form-label" for="sort">Sort by</label>
+            <select class="form-select" id="sort" name="sort">
+                @foreach (var option in Stackd.Models.DiscoverViewModel.SortOptions)
+                {
+                    <option value="@option.Value" selected="@(option.Value == Model.Sort)">@option.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-8 d-flex align-items-end">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="ignoreUnreviewed" name="ignoreUnreviewed" value="true" checked="@Model.IgnoreUnreviewed" />
+                <label class="form-check-label" for="ignoreUnreviewed">Ignore unreviewed (score sorts)</label>
+            </div>
+        </div>
+    </div>
+
+    <details class="mb-2" open="@(Model.SelectedTypes.Count > 0)">
+        <summary>Type</summary>
+        <div class="mt-2">
+            @foreach (var type in Model.AllTypes)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="type-@type" name="types" value="@type" checked="@Model.SelectedTypes.Contains(type)" />
+                    <label class="form-check-label" for="type-@type">@type</label>
+                </div>
+            }
+        </div>
+    </details>
+
+    <details class="mb-2" open="@(Model.SelectedTagIds.Count > 0)">
+        <summary>Tags</summary>
+        <div class="mt-2">
+            <div class="mb-2">
+                <span class="me-2">Match:</span>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="match-any" name="all" value="false" checked="@(!Model.MatchAllTags)" />
+                    <label class="form-check-label" for="match-any">Any (OR)</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="match-all" name="all" value="true" checked="@Model.MatchAllTags" />
+                    <label class="form-check-label" for="match-all">All (AND)</label>
+                </div>
+            </div>
+            @foreach (var tag in Model.AllTags)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="tag-@tag.Id" name="tags" value="@tag.Id" checked="@Model.SelectedTagIds.Contains(tag.Id)" />
+                    <label class="form-check-label" for="tag-@tag.Id">@tag.Name</label>
+                </div>
+            }
+        </div>
+    </details>
+</form>
+
+<p class="text-muted">@Model.TotalCount result(s)</p>
+
+@if (Model.Results.Count == 0)
+{
+    <p>No components match your search.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3">
+        @for (int i = 0; i < Model.Results.Count; i++)
+        {
+            var card = Model.Results[i];
+            <div class="col" id="result-@(i + 1)">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <img src="@(card.Component.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@card.Component.Name logo" width="64" height="64" class="mb-2" />
+                        <h5 class="card-title">
+                            <a class="stretched-link" asp-controller="Stackd" asp-action="ComponentView" asp-route-id="@card.Component.Id">@card.Component.Name</a>
+                        </h5>
+                        <div>
+                            @foreach (var label in card.TagLabels)
+                            {
+                                <span class="badge text-bg-secondary me-1 mb-1">@label</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalCount > Model.Results.Count)
+    {
+        <div class="text-center my-4">
+            <a class="btn btn-outline-primary" href="@loadMoreUrl">Load more</a>
+        </div>
+    }
+}

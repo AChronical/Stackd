@@ -1,0 +1,122 @@
+@model Stackd.Models.ComponentDetailsViewModel
+@{
+    //AC 991786295
+    //component page: header, rating, description, tags, pros/cons, dependencies, used by, links, reviews
+    ViewData["Title"] = Model.Component.Name;
+}
+
+<div class="row mb-4">
+    <div class="col-md-3 text-center mb-3">
+        <img src="@(Model.Component.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@Model.Component.Name logo" width="160" height="160" />
+    </div>
+    <div class="col-md-9">
+        <h1 class="fw-bold mb-0">@Model.Component.Name</h1>
+        <p class="text-muted fs-5">@Model.Component.Type</p>
+
+        <div class="card d-inline-block mb-3">
+            <div class="card-body py-2">
+                @if (Model.AverageRating.HasValue)
+                {
+                    <span class="fs-4 fw-bold">@Model.AverageRating.Value.ToString("0.0")</span>
+                    <span class="text-muted">/ 10 · @Model.Reviews.Count review(s)</span>
+                }
+                else
+                {
+                    <span class="text-muted">No reviews yet</span>
+                }
+            </div>
+        </div>
+
+        <p>@Model.Component.Description</p>
+
+        <div>
+            @foreach (var tag in Model.Tags)
+            {
+                <span class="badge text-bg-secondary me-1 mb-1">@tag.Name</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h4>Pros</h4>
+        <ul>
+            @foreach (var pro in Model.Pros)
+            {
+                <li>@pro.Text</li>
+            }
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <h4>Cons</h4>
+        <ul>
+            @foreach (var con in Model.Cons)
+            {
+                <li>@con.Text</li>
+            }
+        </ul>
+    </div>
+</div>
+
+<h4>Depends on</h4>
+@if (Model.Dependencies.Count == 0)
+{
+    <p class="text-muted">None</p>
+}
+else
+{
+    <div class="row flex-nowrap overflow-auto g-3 mb-4 pb-2">
+        @foreach (var dependency in Model.Dependencies)
+        {
+            <partial name="_ComponentTile" model="dependency" />
+        }
+    </div>
+}
+
+<h4>Used by</h4>
+@if (Model.UsedBy.Count == 0)
+{
+    <p class="text-muted">None</p>
+}
+else
+{
+    <div class="row flex-nowrap overflow-auto g-3 mb-4 pb-2">
+        @foreach (var dependent in Model.UsedBy)
+        {
+            <partial name="_ComponentTile" model="dependent" />
+        }
+    </div>
+}
+
+<h4>Links</h4>
+<ul class="mb-4">
+    @foreach (var link in Model.Links)
+    {
+        <li>
+            <a href="@link.Url" target="_blank" rel="noopener">@link.DisplayName</a>
+            <span class="text-muted small">(@(link.LinkType == Stackd.Entities.ComponentLink.Documentation ? "Documentation" : "Popular project"))</span>
+        </li>
+    }
+</ul>
+
+<h4>Reviews</h4>
+@if (Model.Reviews.Count == 0)
+{
+    <p class="text-muted">No reviews yet.</p>
+}
+else
+{
+    <div class="list-group mb-4">
+        @foreach (var review in Model.Reviews)
+        {
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <strong>@review.Rating.ToString("0.0") / 10</strong>
+                    <span class="text-muted small">@review.Date.ToString("yyyy-MM-dd")</span>
+                </div>
+                <p class="mb-0">@review.Text</p>
+            </div>
+        }
+    </div>
+}

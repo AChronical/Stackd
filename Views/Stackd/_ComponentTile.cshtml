@@ -1,0 +1,13 @@
+@model Stackd.Entities.Component
+@{
+    //AC 991786295
+    //small clickable logo + name card, used in the "Depends on" and "Used by" rows
+}
+<div class="col-6 col-sm-4 col-md-2">
+    <div class="card h-100 text-center">
+        <div class="card-body">
+            <img src="@(Model.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@Model.Name logo" width="48" height="48" />
+            <a class="d-block mt-2 stretched-link" asp-controller="Stackd" asp-action="ComponentView" asp-route-id="@Model.Id">@Model.Name</a>
+        </div>
+    </div>
+</div>
