@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Stackd.Entities;
+using Stackd.Models;
 using Stackd.Services;
 using System.Security.Claims;
 
@@ -28,6 +29,82 @@ namespace Stackd.Operations.Controllers
             _userServices = userServices;
             _componentServices = componentServices;
             _reviewServices = reviewServices;
+        }
+
+        //AC 991786295 - Discover (search) and Component pages:
+
+        //how many cards "Load more" adds each time
+        private const int PageSize = 100;
+
+        //the search page. Every filter comes from the URL query string, e.g.
+        // /Stackd/Discover?q=python&types=Language&tags=3&tags=7&all=true&sort=score_desc&ignoreUnreviewed=true&show=200
+        [HttpGet("Discover")]
+        public IActionResult Discover(string? q, List<string> types, List<int> tags, bool all = false,
+            string? sort = null, bool ignoreUnreviewed = false, int show = PageSize)
+        {
+            //default sort: relevance when there is text, popular when there isn't
+            if (string.IsNullOrWhiteSpace(sort))
+            {
+                sort = string.IsNullOrWhiteSpace(q) ? "popular" : "relevance";
+            }
+            if (show < PageSize)
+            {
+                show = PageSize;
+            }
+
+            var result = _componentServices.SearchComponents(q, types, tags, all, sort, ignoreUnreviewed, show);
+            var tagsByComponent = _componentServices.GetTagsForComponents(result.Components.Select(c => c.Id));
+
+            var model = new DiscoverViewModel
+            {
+                Query = q,
+                SelectedTypes = types,
+                SelectedTagIds = tags,
+                MatchAllTags = all,
+                Sort = sort,
+                IgnoreUnreviewed = ignoreUnreviewed,
+                Show = show,
+                AllTypes = _componentServices.GetComponentTypes().ToList(),
+                AllTags = _componentServices.GetAllTags().ToList(),
+                TotalCount = result.TotalCount,
+                Results = result.Components.Select(c => new ComponentCardViewModel
+                {
+                    Component = c,
+                    //cards show the tag without its "Category:" part
+                    TagLabels = tagsByComponent.GetValueOrDefault(c.Id, new List<Tag>())
+                        .Select(t => t.Name.Contains(':') ? t.Name[(t.Name.IndexOf(':') + 1)..].Trim() : t.Name)
+                        .ToList()
+                }).ToList()
+            };
+
+            return View(model);
+        }
+
+        //the component page, e.g. /Stackd/Component/16
+        [HttpGet("Component/{id:int}")]
+        public IActionResult ComponentView(int id)
+        {
+            var component = _componentServices.GetComponentById(id);
+            if (component == null)
+            {
+                Response.StatusCode = 404;
+                return View("ComponentNotFound");
+            }
+
+            var prosCons = _componentServices.GetProsCons(id).ToList();
+            var model = new ComponentDetailsViewModel
+            {
+                Component = component,
+                Pros = prosCons.Where(p => p.IsPro).ToList(),
+                Cons = prosCons.Where(p => !p.IsPro).ToList(),
+                Links = _componentServices.GetLinks(id).ToList(),
+                Tags = _componentServices.GetTags(id).ToList(),
+                Dependencies = _componentServices.GetDependencies(id).ToList(),
+                UsedBy = _componentServices.GetDependents(id).ToList(),
+                Reviews = _reviewServices.GetReviewsForComponent(id).ToList()
+            };
+
+            return View(model);
         }
 
         //This is the ticket portion:
