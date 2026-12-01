@@ -7,15 +7,18 @@ using System.Security.Claims;
 
 namespace Stackd.Operations.Controllers
 {
-    //Anica Janjic 991799177 - Ticket and User information
+    //Anica Janjic 991799177 - Ticket, Project and User information
     [Route("Stackd")]
     public class StackdController : Controller
     {
-        //This creates the reference to the user service class (dependency injection)
+        //This creates the reference to the ticket service class (dependency injection)
         private ITicketServices _ticketServices;
 
         //This creates the reference to the user service class (dependency injection)
         private IUserServices _userServices;
+
+        //This creates the reference to the project service class (dependency injection)
+        private IProjectServices _projectServices;
 
         //AC 991786295 - component and review services (dependency injection)
         private IComponentServices _componentServices;
@@ -23,12 +26,13 @@ namespace Stackd.Operations.Controllers
 
         //constructor to pass all the services classes implementations
         public StackdController(ITicketServices ticketServices, IUserServices userServices,
-            IComponentServices componentServices, IReviewServices reviewServices)
+            IComponentServices componentServices, IReviewServices reviewServices, IProjectServices projectServices)
         {
             _ticketServices = ticketServices;
             _userServices = userServices;
             _componentServices = componentServices;
             _reviewServices = reviewServices;
+            _projectServices = projectServices;
         }
 
         //AC 991786295 - Discover (search) and Component pages:
@@ -164,7 +168,8 @@ namespace Stackd.Operations.Controllers
             {
                 return RedirectToAction("Login");
             }
-
+            //loads the projects to the profile page for the user currently logged in
+            user.Projects = _projectServices.GetProjectsByUserId(userId.Value).ToList();
             return View(user);
         }
 
@@ -276,6 +281,46 @@ namespace Stackd.Operations.Controllers
             }
 
             return View(user);
+        }
+
+        //this is used to display the empty add project form for the user
+        [HttpGet]
+        public IActionResult AddProject()
+        {
+            //this to ensure the user is logged in before they can submit a project to their profile
+            //if not logged in, then redirects to login
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            return View(new Project());
+        }
+
+        //This is used to post the project submitted from the user into the database and display in the profile page
+        [HttpPost]
+        public IActionResult AddProject(Project project)
+        {
+            //this to ensure the user is logged in before they can submit a project to their profile
+            //if not logged in, then redirects to login
+            int? userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            //this is to ensure we attach the new added project to the logged in user
+            //then it is adding the project and displaying it to the profile page
+            project.UserId = userId.Value;
+            ModelState.Remove("User");
+
+            if (ModelState.IsValid)
+            {
+                _projectServices.AddProject(project);
+                return RedirectToAction("ProfilePage");
+            }
+
+            return View(project);
         }
 
     }

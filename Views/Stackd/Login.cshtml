@@ -1,0 +1,22 @@
+﻿@model Stackd.Entities.User
+@{
+    //Anica Janjic 991799177
+    //form to login existing user
+    //it will offer users to register account if they can't login
+}
+<h1>Login</h1>
+
+@using (Html.BeginForm("Login", "Stackd"))
+{
+    @Html.Label("Enter email: ")
+    @Html.TextBoxFor(u => u.Email)
+    @Html.ValidationMessageFor(u => u.Email, "", new { @class = "text-danger" })
+    <br />
+    @Html.Label("Enter password: ")
+    @Html.PasswordFor(u => u.Password)
+    @Html.ValidationMessageFor(u => u.Password, "", new { @class = "text-danger" })
+    <br />
+    <input type="submit" value="Login" />
+}
+<br />
+<p>Don't have an account? @Html.ActionLink("Register here", "Register", "Stackd")</p>

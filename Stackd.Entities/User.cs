@@ -30,5 +30,8 @@ namespace Stackd.Entities
         [RegularExpression(@"^\d{3}-\d{3}-\d{4}$", ErrorMessage = "Phone number must follow the format '123-456-7890'.")]
         [DataType(DataType.PhoneNumber)]
         public string PhoneNumber { get; set; }
+
+        //this is so users can see their posted projects in their profile page
+        public virtual List<Project> Projects { get; set; } 
     }
 }

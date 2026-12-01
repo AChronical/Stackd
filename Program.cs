@@ -14,9 +14,10 @@ builder.Services.AddScoped<IComponentServices, ComponentRepository>();
 builder.Services.AddScoped<IReviewServices, ReviewRepository>();
 
 // Anica Janjic 991799177
-//I registered the user and ticket services classes
+//I registered the user, project and ticket services classes
 builder.Services.AddScoped<IUserServices, UserRepository>();
 builder.Services.AddScoped<ITicketServices, TicketRepository>();
+builder.Services.AddScoped<IProjectServices, ProjectRepository>();
 
 var app = builder.Build();
 

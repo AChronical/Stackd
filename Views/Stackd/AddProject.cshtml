@@ -1,0 +1,38 @@
+﻿@model Stackd.Entities.Project
+@{
+    //Anica Janjic 991799177
+    //form to post a new project to the users profile page
+}
+<h1>Post a Project</h1>
+
+@using (Html.BeginForm("AddProject", "Stackd"))
+{
+    @Html.Label("Enter project name: ")
+    @Html.TextBoxFor(p => p.ProjectName)
+    @Html.ValidationMessageFor(p => p.ProjectName, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.Label("Enter GitHub link: ")
+    @Html.TextBoxFor(p => p.GitHubLink)
+    @Html.ValidationMessageFor(p => p.GitHubLink, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.Label("Enter tools used: ")
+    @Html.TextBoxFor(p => p.Tools)
+    @Html.ValidationMessageFor(p => p.Tools, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.Label("Enter description: ")
+    @Html.TextAreaFor(p => p.Description)
+    @Html.ValidationMessageFor(p => p.Description, "", new { @class = "text-danger" })
+    <br />
+
+    @Html.Label("Enter rating (1-10): ")
+    @Html.TextBoxFor(p => p.Rating, new { type = "number", min = "1", max = "10" })
+    @Html.ValidationMessageFor(p => p.Rating, "", new { @class = "text-danger" })
+    <br />
+
+    <input type="submit" value="Post Project" />
+}
+<br />
+@Html.ActionLink("Back to Profile", "ProfilePage", "Stackd")

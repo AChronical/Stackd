@@ -8,13 +8,14 @@ using System.Reflection.Metadata;
 namespace Stackd.Services
 {
     //Anica Janjic 991799177
-    //I implemented the User and Ticket Database and connected them to our application
+    //I implemented the User, Ticket, Projects Database and connected them to our application
     public class StackdDb : DbContext
     {
 
         public StackdDb(DbContextOptions<StackdDb> option) : base(option) { }
         public DbSet<User> Users { get; set; }
         public DbSet<Ticket> Tickets { get; set; }
+        public DbSet<Project> Projects { get; set; }
 
         //AC 991786295 - Component and Review tables
         public DbSet<Component> Components { get; set; }

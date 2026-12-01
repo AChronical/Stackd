@@ -3,6 +3,7 @@
 @{
     //Anica Janjic 991799177
     //this is used to display the users profile page
+    //I included a table where users are able to see their saved projects they uploaded to their profile
 }
 <h1>User Profile</h1>
 <table border="1">
@@ -27,3 +28,34 @@
         </tr>
     </tbody>
 </table>
+<hr />
+
+<h2>My Projects</h2>
+@Html.ActionLink("Create a Project", "AddProject", "Stackd")
+<br />
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Project Name</th>
+                <th>Tools Used</th>
+                <th>Description</th>
+                <th>Rating (1-10)</th>
+                <th>GitHub Link</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Projects)
+            {
+                <tr>
+                    <td>@p.ProjectName</td>
+                    <td>@p.Tools</td>
+                    <td>@p.Description</td>
+                    <td>@p.Rating</td>
+                    <td>
+                        <a href="@p.GitHubLink" target="_blank">View GitHub</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
