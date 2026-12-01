@@ -35,9 +35,10 @@ namespace Stackd.Services
             base.OnModelCreating(modelBuilder);
 
             // Anica Janjic 991799177
-            //this is used to seed the ticket and user data
+            //this is used to seed the ticket,user and project data
             modelBuilder.SeedUsers();
             modelBuilder.SeedTickets();
+            modelBuilder.SeedProjects();
         }
 
     }
