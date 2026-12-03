@@ -32,6 +32,6 @@ namespace Stackd.Entities
         public string PhoneNumber { get; set; }
 
         //this is so users can see their posted projects in their profile page
-        public virtual List<Project> Projects { get; set; } 
+        public virtual List<Project> Projects { get; set; } = new List<Project>();
     }
 }

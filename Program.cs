@@ -19,6 +19,17 @@ builder.Services.AddScoped<IUserServices, UserRepository>();
 builder.Services.AddScoped<ITicketServices, TicketRepository>();
 builder.Services.AddScoped<IProjectServices, ProjectRepository>();
 
+//Anica Janjic 991799177
+//this is used to save and track data over a session
+builder.Services.AddDistributedMemoryCache();
+
+//starts session state so the user can remain logged in using HttpContext.Session 
+builder.Services.AddSession(options =>
+{
+    // Keeps the user logged in for 10 minutes before logging them out 
+    options.IdleTimeout = TimeSpan.FromMinutes(10);
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -31,6 +42,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+//this is used to ensure HTTP.context works across different requests made
+app.UseSession();
 
 app.UseAuthorization();
 

@@ -151,7 +151,7 @@ namespace Stackd.Operations.Controllers
 
         //This is the user portion:
         //this is used to display the users profile page
-        [HttpGet("Profile")]
+        [HttpGet("ProfilePage")]
         [HttpGet("UserProfile")]
         public IActionResult Profile()
         {
@@ -170,7 +170,7 @@ namespace Stackd.Operations.Controllers
             }
             //loads the projects to the profile page for the user currently logged in
             user.Projects = _projectServices.GetProjectsByUserId(userId.Value).ToList();
-            return View(user);
+            return View("ProfilePage",user);
         }
 
         //this is used to display the users profile page prior to update changes
@@ -284,7 +284,7 @@ namespace Stackd.Operations.Controllers
         }
 
         //this is used to display the empty add project form for the user
-        [HttpGet]
+        [HttpGet("AddProject")]
         public IActionResult AddProject()
         {
             //this to ensure the user is logged in before they can submit a project to their profile
@@ -298,7 +298,7 @@ namespace Stackd.Operations.Controllers
         }
 
         //This is used to post the project submitted from the user into the database and display in the profile page
-        [HttpPost]
+        [HttpPost("AddProject")]
         public IActionResult AddProject(Project project)
         {
             //this to ensure the user is logged in before they can submit a project to their profile

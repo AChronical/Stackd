@@ -7,6 +7,8 @@
 <h1>Register User</h1>
 @using (Html.BeginForm("Register", "Stackd"))
 {
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
     @Html.Label("Enter name: ")
     @Html.TextBoxFor(u => u.UserName)
     @Html.ValidationMessageFor(u => u.UserName, "", new { @class = "text-danger" })
