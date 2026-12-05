@@ -16,24 +16,23 @@ namespace Stackd.Entities
         [Required(ErrorMessage = "Project name is required.")]
         [StringLength(100, ErrorMessage = "Project name cannot exceed 100 characters.")]
         [DataType(DataType.Text)]
-        public string ProjectName { get; set; } = string.Empty;
-
+        public string ProjectName { get; set; } 
         [Required(ErrorMessage = "GitHub link is required.")]
         [Url(ErrorMessage = "Invalid GitHub URL format.")]
         [RegularExpression(@"^https:\/\/github\.com\/.+$", ErrorMessage = "Link must be a valid GitHub URL (https://github.com/...).")]
         [StringLength(250, ErrorMessage = "GitHub URL cannot exceed 250 characters.")]
         [DataType(DataType.Url)]
-        public string GitHubLink { get; set; } = string.Empty;
+        public string GitHubLink { get; set; } 
 
         [Required(ErrorMessage = "Description is required.")]
         [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters.")]
         [DataType(DataType.MultilineText)]
-        public string Description { get; set; } = string.Empty;
+        public string Description { get; set; } 
 
         [Required(ErrorMessage = "Tools used is required.")]
         [StringLength(100, ErrorMessage = "Tools used cannot exceed 100 characters.")]
         [DataType(DataType.Text)]
-        public string Tools { get; set; } = string.Empty;
+        public string Tools { get; set; }
 
         [Required(ErrorMessage = "Please provide a rating from 1 to 10.")]
         [Range(1, 10, ErrorMessage = "Rating must be between 1 and 10.")]
