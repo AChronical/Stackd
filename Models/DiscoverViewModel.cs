@@ -23,6 +23,7 @@ namespace Stackd.Models
         public List<ComponentCardViewModel> Results { get; set; } = new();
         public int TotalCount { get; set; }
 
+
         //the sort options shown in the dropdown (value, label)
         public static readonly (string Value, string Label)[] SortOptions =
         [
@@ -42,5 +43,12 @@ namespace Stackd.Models
 
         //tag names with the "Category:" part cut off
         public List<string> TagLabels { get; set; } = new();
+
+        //average review score, null when nobody has reviewed it yet
+        public double? AverageRating { get; set; }
+
+        //cards show a tag without its "Category:" part, e.g. "Domain: Web" -> "Web"
+        public static string ShortTagName(string name) =>
+            name.Contains(':') ? name[(name.IndexOf(':') + 1)..].Trim() : name;
     }
 }

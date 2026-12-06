@@ -7,7 +7,7 @@
 
 <div class="row mb-4">
     <div class="col-md-3 text-center mb-3">
-        <img src="@(Model.Component.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@Model.Component.Name logo" width="160" height="160" />
+        <img class="logo" src="@(Model.Component.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@Model.Component.Name logo" width="160" height="160" />
     </div>
     <div class="col-md-9">
         <h1 class="fw-bold mb-0">@Model.Component.Name</h1>
@@ -17,7 +17,7 @@
             <div class="card-body py-2">
                 @if (Model.AverageRating.HasValue)
                 {
-                    <span class="fs-4 fw-bold">@Model.AverageRating.Value.ToString("0.0")</span>
+                    <span class="fs-4"><partial name="_Score" model="Model.AverageRating.Value" /></span>
                     <span class="text-muted">/ 10 · @Model.Reviews.Count review(s)</span>
                 }
                 else
@@ -32,7 +32,7 @@
         <div>
             @foreach (var tag in Model.Tags)
             {
-                <span class="badge text-bg-secondary me-1 mb-1">@tag.Name</span>
+                <span class="tag">@tag.Name</span>
             }
         </div>
     </div>
@@ -41,7 +41,7 @@
 <div class="row mb-4">
     <div class="col-md-6">
         <h4>Pros</h4>
-        <ul>
+        <ul class="pros">
             @foreach (var pro in Model.Pros)
             {
                 <li>@pro.Text</li>
@@ -50,7 +50,7 @@
     </div>
     <div class="col-md-6">
         <h4>Cons</h4>
-        <ul>
+        <ul class="cons">
             @foreach (var con in Model.Cons)
             {
                 <li>@con.Text</li>
@@ -112,8 +112,8 @@ else
         {
             <div class="list-group-item">
                 <div class="d-flex justify-content-between">
-                    <strong>@review.Rating.ToString("0.0") / 10</strong>
-                    <span class="text-muted small">@review.Date.ToString("yyyy-MM-dd")</span>
+                    <partial name="_Score" model="review.Rating" />
+                    <time class="text-muted small" datetime="@review.Date.ToString("yyyy-MM-dd")">@review.Date.ToString("yyyy-MM-dd")</time>
                 </div>
                 <p class="mb-0">@review.Text</p>
             </div>

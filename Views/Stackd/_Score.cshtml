@@ -1,0 +1,8 @@
+@model double
+@{
+    //AC 991786295
+    //one score pill. The class picks the colour (8+ good, 6+ mid, else low); --v is the score for CSS to read.
+    var band = Model >= 8 ? "score-high" : Model >= 6 ? "score-mid" : "score-low";
+    var value = Model.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+}
+<span class="score @band" style="--v: @value">@value</span>

@@ -6,7 +6,7 @@
 <div class="col-6 col-sm-4 col-md-2">
     <div class="card h-100 text-center">
         <div class="card-body">
-            <img src="@(Model.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@Model.Name logo" width="48" height="48" />
+            <img class="logo" src="@(Model.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@Model.Name logo" width="48" height="48" />
             <a class="d-block mt-2 stretched-link" asp-controller="Stackd" asp-action="ComponentView" asp-route-id="@Model.Id">@Model.Name</a>
         </div>
     </div>

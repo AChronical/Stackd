@@ -1,0 +1,25 @@
+@model Stackd.Models.ComponentCardViewModel
+@{
+    //AC 991786295
+    //one component card (logo, score, name, tags). Used by Discover and the home page.
+}
+<div class="card h-100">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <img class="logo" src="@(Model.Component.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@Model.Component.Name logo" width="64" height="64" />
+            @if (Model.AverageRating.HasValue)
+            {
+                <partial name="~/Views/Stackd/_Score.cshtml" model="Model.AverageRating.Value" />
+            }
+        </div>
+        <h5 class="card-title">
+            <a class="stretched-link" asp-controller="Stackd" asp-action="ComponentView" asp-route-id="@Model.Component.Id">@Model.Component.Name</a>
+        </h5>
+        <div>
+            @foreach (var label in Model.TagLabels)
+            {
+                <span class="tag">@label</span>
+            }
+        </div>
+    </div>
+</div>

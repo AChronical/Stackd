@@ -58,6 +58,7 @@ namespace Stackd.Operations.Controllers
 
             var result = _componentServices.SearchComponents(q, types, tags, all, sort, ignoreUnreviewed, show);
             var tagsByComponent = _componentServices.GetTagsForComponents(result.Components.Select(c => c.Id));
+            var ratingsByComponent = _reviewServices.GetAverageRatings(result.Components.Select(c => c.Id));
 
             var model = new DiscoverViewModel
             {
@@ -76,8 +77,9 @@ namespace Stackd.Operations.Controllers
                     Component = c,
                     //cards show the tag without its "Category:" part
                     TagLabels = tagsByComponent.GetValueOrDefault(c.Id, new List<Tag>())
-                        .Select(t => t.Name.Contains(':') ? t.Name[(t.Name.IndexOf(':') + 1)..].Trim() : t.Name)
-                        .ToList()
+                        .Select(t => ComponentCardViewModel.ShortTagName(t.Name))
+                        .ToList(),
+                    AverageRating = ratingsByComponent.TryGetValue(c.Id, out var rating) ? rating : null
                 }).ToList()
             };
 

@@ -93,20 +93,7 @@ else
         {
             var card = Model.Results[i];
             <div class="col" id="result-@(i + 1)">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <img src="@(card.Component.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@card.Component.Name logo" width="64" height="64" class="mb-2" />
-                        <h5 class="card-title">
-                            <a class="stretched-link" asp-controller="Stackd" asp-action="ComponentView" asp-route-id="@card.Component.Id">@card.Component.Name</a>
-                        </h5>
-                        <div>
-                            @foreach (var label in card.TagLabels)
-                            {
-                                <span class="badge text-bg-secondary me-1 mb-1">@label</span>
-                            }
-                        </div>
-                    </div>
-                </div>
+                <partial name="_ComponentCard" model="card" />
             </div>
         }
     </div>
