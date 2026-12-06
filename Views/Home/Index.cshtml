@@ -1,8 +1,105 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model Stackd.Models.HomeViewModel
+@{
+    //AC 991786295
+    //welcome page. Content + layout decided in the Home Lab (ignore/styling-course/tools/home-lab.html)
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="home">
+<section class="home-hero layout-split">
+    <div class="hero-copy">
+        <h1 class="hero-title">Know <span class="hl">your stack</span> before you build on it.</h1>
+        <p class="hero-sub">Pros, cons, dependencies and real-project reviews for the languages, frameworks and tools you're choosing between.</p>
+        <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" asp-controller="Stackd" asp-action="Discover">Explore components</a>
+            <a class="btn btn-outline-primary btn-lg" asp-controller="Stackd" asp-action="CreateTicket">Or add yours!</a>
+        </div>
+    </div>
+    <div class="hero-visual visual-squares">
+        <div class="field-logos">
+            @{
+                //each logo sits on a 2×2 block of squares: (column, row) in the grid
+                var spots = new[] { (10, 7), (15, 7), (7, 11), (13, 11), (18, 11), (10, 14), (15, 14), (7, 18), (13, 18), (18, 18) };
+            }
+            @for (int i = 0; i < Math.Min(spots.Length, Model.Logos.Count); i++)
+            {
+                var c = Model.Logos[i];
+                <a class="field-logo" style="grid-column: @spots[i].Item1 / span 2; grid-row: @spots[i].Item2 / span 2"
+                   asp-controller="Stackd" asp-action="ComponentView" asp-route-id="@c.Id" title="@c.Name">
+                    <img src="@(c.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@c.Name" />
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="home-sec sec-how">
+    <h2 class="sec-title">How it works</h2>
+    <ol class="how-steps">
+        <li><span class="step-num">01</span><h3>Search</h3><p>Find a language, framework or tool by name, tag or type.</p></li>
+        <li><span class="step-num">02</span><h3>Compare</h3><p>Read pros, cons, dependencies and what it's used by.</p></li>
+        <li><span class="step-num">03</span><h3>Review</h3><p>Score it 0–10 after you've shipped something with it.</p></li>
+    </ol>
+</section>
+
+<section class="home-sec sec-stats">
+    <h2 class="sec-title">By the numbers</h2>
+    <div class="stats">
+        <div class="stat"><span class="stat-num">@Model.ComponentCount</span><span class="stat-label">components</span></div>
+        <div class="stat"><span class="stat-num">@Model.ReviewCount</span><span class="stat-label">reviews</span></div>
+        <div class="stat"><span class="stat-num">@Model.TagCount</span><span class="stat-label">tags</span></div>
+        <div class="stat"><span class="stat-num">@Model.ProjectCount</span><span class="stat-label">projects</span></div>
+    </div>
+</section>
+
+<section class="home-sec sec-top">
+    <h2 class="sec-title">Highest rated</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3">
+        @foreach (var card in Model.TopRated)
+        {
+            <div class="col"><partial name="~/Views/Stackd/_ComponentCard.cshtml" model="card" /></div>
+        }
+    </div>
+    <p class="sec-more"><a asp-controller="Stackd" asp-action="Discover" asp-route-sort="score_desc">See all by score →</a></p>
+</section>
+
+<section class="home-sec sec-reviews">
+    <h2 class="sec-title">Latest component reviews</h2>
+    <div class="review-quotes">
+        @foreach (var review in Model.LatestReviews)
+        {
+            <figure class="review-quote">
+                <blockquote>@review.Text</blockquote>
+                <figcaption>
+                    <partial name="~/Views/Stackd/_Score.cshtml" model="review.Rating" />
+                    on <a asp-controller="Stackd" asp-action="ComponentView" asp-route-id="@review.ComponentId">@review.Component?.Name</a>
+                    · <time datetime="@review.Date.ToString("yyyy-MM-dd")">@review.Date.ToString("MMM d")</time>
+                </figcaption>
+            </figure>
+        }
+    </div>
+</section>
+
+<section class="home-sec sec-projects">
+    <h2 class="sec-title">Built with Stackd</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var p in Model.RecentProjects)
+        {
+            <div class="col"><div class="card h-100"><div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0"><a class="stretched-link" href="@p.GitHubLink" target="_blank" rel="noopener">@p.ProjectName</a></h5>
+                    <partial name="~/Views/Stackd/_Score.cshtml" model="(double)p.Rating" />
+                </div>
+                <p class="project-desc">@p.Description</p>
+                <p class="project-tools">@p.Tools</p>
+            </div></div></div>
+        }
+    </div>
+</section>
+
+<section class="home-sec home-cta">
+    <h2 class="sec-title">Missing a tool?</h2>
+    <p>Request it and we'll add it to Stackd.</p>
+    <a class="btn btn-primary btn-lg" asp-controller="Stackd" asp-action="CreateTicket">Request a component</a>
+</section>
 </div>
