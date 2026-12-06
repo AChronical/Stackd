@@ -1,31 +1,455 @@
-html {
-  font-size: 14px;
+/* AC 991786295 - Stackd theme. Decisions: ignore/styling-course (Style Lab export). Every colour is a token below. */
+
+/* 1 · COLOUR
+   Five core colours (same roles as Realtime Colors), then everything
+   else is MIXED from them, so no stray hex codes creep in. */
+:root {
+  --background: oklch(0 0.14 0);
+  --text:       oklch(0.87 0 359);
+  --primary:    oklch(0.72 0.135 326);   /* buttons, links, focus */
+  --secondary:  oklch(0.47 0 302);   /* tints the surfaces */
+  --accent:     oklch(0.69 0.2 353);   /* tags, highlights */
+
+  /* derived: color-mix(in oklch, A x%, B) = x% of A, rest B */
+  --surface:   color-mix(in oklch, var(--secondary) 37%, var(--background));
+  --surface-2: color-mix(in oklch, var(--secondary) 48%, var(--background));
+  --muted:     color-mix(in oklch, var(--text) 68%, var(--background));
+  --border:    color-mix(in oklch, var(--text) 12%, transparent);
+  --on-primary: var(--background);   /* text on primary buttons (auto: best contrast) */
+
+  /* status colours, used by scores */
+  --good: oklch(0.78 0.15 150);
+  --warn: oklch(0.82 0.14 85);
+  --bad:  oklch(0.7 0.17 25);
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+/* 2 · TYPE
+   One base size, every other size = base × ratio^n (a "modular scale"). */
+:root {
+  --font-head: "Space Grotesk", system-ui, "Segoe UI", sans-serif;
+  --font-body: "Geist", system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --step--1: 0.8rem;   /* small print */
+  --step-0:  1rem;      /* body = 15px */
+  --step-1:  1.25rem;
+  --step-2:  1.563rem;
+  --step-3:  1.953rem;
+  --step-4:  2.441rem;
 }
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
+html { font-size: 15px; }   /* replaces the scaffold's 14px/16px rule */
 body {
-  margin-bottom: 60px;
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, .navbar-brand {
+  font-family: var(--font-head);
+  font-weight: 800;
+  letter-spacing: 0.02em;   /* negative = tighter, reads as "designed" at large sizes */
+}
+h1 { font-size: clamp(1.953rem, 1.95rem + 1.5vw, 2.441rem); line-height: 1.1; }   /* clamp(min, fluid, max): grows with the window */
+.card-title { font-size: var(--step-1); }
+small, .small { font-size: var(--step--1); }
+h4 { font-size: var(--step-2); margin: 2rem 0 0.75rem; }
+/* numbers and labels in mono: scores line up, tags feel "technical" */
+.score, .tag, time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* 3 · SHAPE & SPACE */
+:root {
+  --radius: 0px;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --pad: 1.25rem;   /* inside cards */
+  --gap: 1rem;   /* between cards */
+}
+/* Bootstrap reads these for every rounded thing */
+[data-bs-theme=dark] {
+  --bs-border-radius: var(--radius);
+  --bs-border-radius-sm: var(--radius-sm);
+  --bs-border-radius-lg: calc(var(--radius) * 1.4);
+}
+.card { --bs-card-spacer-y: var(--pad); --bs-card-spacer-x: var(--pad); }
+.row.g-3 { --bs-gutter-x: var(--gap); --bs-gutter-y: var(--gap); }
+.container { max-width: 1320px; }
+
+/* 4 · BOOTSTRAP BRIDGE
+   Points Bootstrap's own variables at your tokens, and patches the
+   places where Bootstrap hard-codes a colour instead of reading one. */
+[data-bs-theme=dark] {
+  --bs-body-bg: var(--background);
+  --bs-body-color: var(--text);
+  --bs-emphasis-color: var(--text);
+  --bs-heading-color: var(--text);
+  --bs-secondary-color: var(--muted);    /* .text-muted, hints */
+  --bs-secondary-bg: var(--surface-2);
+  --bs-tertiary-bg: var(--surface);
+  --bs-border-color: var(--border);
+  --bs-border-color-translucent: var(--border);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* trap: links read --bs-link-color-rgb (bare numbers), so set directly */
+a { color: var(--primary); }
+
+/* trap: checkboxes and focus rings hard-code Bootstrap blue */
+/* unchecked boxes default to the page colour + a faint border = invisible on black */
+.form-check-input { background-color: var(--surface-2); border-color: color-mix(in oklch, var(--text) 45%, transparent); }
+.form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+.form-control, .form-select { background-color: var(--surface); border-color: var(--border); color: var(--text); }
+.form-control::placeholder { color: var(--muted); }
+.form-control:focus, .form-select:focus, .form-check-input:focus, .btn:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 35%, transparent);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* list groups (reviews) */
+.list-group {
+  --bs-list-group-bg: var(--surface);
+  --bs-list-group-color: var(--text);
+  --bs-list-group-border-color: var(--border);
 }
+
+/* 5 · SURFACES & DEPTH
+   Hairline + filled: on hover the border brightens AND the surface
+   lightens. :has(.stretched-link) = only cards that are links react. */
+:root {
+  --spot-size: 220px;                                              /* radius of the cursor spotlight */
+  --spot-glow: color-mix(in oklch, var(--primary) 14%, transparent);
+  --sq-cell: 14px;                                                 /* one square + its gap */
+  --sq-gap: 3px;                                                   /* space between squares */
+  --sq-color: color-mix(in oklch, var(--primary) 16%, transparent);
+}
+.card {
+  --bs-card-bg: var(--surface);
+  --bs-card-border-color: var(--border);
+  isolation: isolate;   /* own stacking layer, so ::before can sit behind the content */
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.card:has(.stretched-link):hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in oklch, var(--text) 30%, transparent);
+  --bs-card-bg: color-mix(in oklch, var(--text) 6%, var(--surface));
+}
+
+/* SPOTLIGHT: a soft glow + a grid of filled squares drifting diagonally,
+   both masked to a circle around the cursor. site.js sets --mx / --my
+   on these plus .hero-visual (block 8), so keep the two lists in sync. */
+.card:has(.stretched-link), .btn, .site-nav .nav-link, .site-nav .navbar-brand {
+  position: relative;
+  isolation: isolate;   /* own layer stack, so z-index -1 = behind the text, above the fill */
+}
+.btn, .site-nav .nav-link, .site-nav .navbar-brand { --spot-size: 70px; }   /* small things, small circle */
+
+:is(.card:has(.stretched-link), .btn, .site-nav .nav-link, .site-nav .navbar-brand)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    /* layer 1: the cursor glow */
+    radial-gradient(var(--spot-size) circle at var(--mx, 50%) var(--my, 50%), var(--spot-glow), transparent 70%),
+    /* layer 2: one filled square per cell. A conic gradient starting at (gap, gap)
+       paints only the quarter below-right of that point = a square; the strips
+       above and left of it stay transparent = the gaps. Tiled by background-size. */
+    conic-gradient(from 90deg at var(--sq-gap) var(--sq-gap), var(--sq-color) 90deg, transparent 0);
+  background-size: auto, var(--sq-cell) var(--sq-cell);
+  /* black = visible, transparent = hidden: only a circle round the cursor shows */
+  mask-image: radial-gradient(var(--spot-size) circle at var(--mx, 50%) var(--my, 50%), #000, transparent 75%);
+  opacity: 0;
+  transition: opacity calc(var(--dur) * 3) var(--ease);
+}
+:is(.card:has(.stretched-link), .btn, .site-nav .nav-link, .site-nav .navbar-brand):hover::before {
+  opacity: 1;
+  animation: grid-drift 6s linear infinite;
+}
+/* on the filled pink button, pink squares would vanish: use its dark text colour */
+.btn-primary {
+  --sq-color: color-mix(in oklch, var(--on-primary) 25%, transparent);
+  --spot-glow: color-mix(in oklch, white 20%, transparent);
+}
+/* slide the squares exactly one cell diagonally, then loop: start and end
+   look identical, so the drift looks endless */
+@keyframes grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 0 0, var(--sq-cell) var(--sq-cell); }
+}
+
+/* 6 · COMPONENTS */
+
+/* buttons — .btn-primary hard-codes blue, so override its own variables */
+.btn-primary {
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-color: var(--on-primary);
+  --bs-btn-hover-bg: color-mix(in oklch, var(--primary) 88%, white);
+  --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-active-bg: color-mix(in oklch, var(--primary) 85%, black);
+  --bs-btn-active-border-color: var(--bs-btn-active-bg);
+  --bs-btn-active-color: var(--on-primary);
+  font-weight: 600;
+}
+.btn-outline-primary {   /* "Load more" */
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--border);
+  --bs-btn-hover-bg: color-mix(in oklch, var(--primary) 14%, transparent);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-bg: color-mix(in oklch, var(--primary) 22%, transparent);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-border-color: var(--primary);
+}
+
+/* tags (replaces .badge .text-bg-secondary, which uses !important) */
+.tag {
+  display: inline-block;
+  font-size: var(--step--1);
+  margin: 0 0.35rem 0.35rem 0;
+  padding: 0.1em 0.6em;
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  background: color-mix(in oklch, var(--accent) 15%, transparent);
+}
+
+/* scores — markup adds score-high (8+), score-mid (6+) or score-low */
+.score { --s: var(--good); font-weight: 700; }
+.score-mid { --s: var(--warn); }
+.score-low { --s: var(--bad); }
+.score {
+  display: inline-block;
+  padding: 0.05em 0.55em;
+  border-radius: 999px;
+  color: var(--s);
+  background: color-mix(in oklch, var(--s) 16%, transparent);
+}
+
+/* nav (markup: <nav class="navbar ... site-nav">) */
+.site-nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.site-nav .navbar-brand { color: var(--text); font-weight: 800; letter-spacing: -0.03em; }
+.site-nav .nav-link { color: var(--muted); }
+.site-nav .nav-link:hover, .site-nav .nav-link.active { color: var(--text); }
+
+/* links */
+a { text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.btn, .site-nav a, .card-title a { text-decoration: none; }
+.card-title a { color: var(--primary); }
+
+/* logos sit on a small tile so dark logos (Rust, Go) stay visible */
+.logo { background: var(--surface-2); padding: 8px; border-radius: var(--radius-sm); box-sizing: content-box; }
+
+/* pros / cons get + and − markers in status colours */
+.pros li::marker { content: "+  "; color: var(--good); font-weight: 700; }
+.cons li::marker { content: "−  "; color: var(--bad); font-weight: 700; }
+
+/* forms (Login, New Ticket): a plain card holding the fields. No stretched-link,
+   so it doesn't lift or spotlight. The squares tie it to the home page motif. */
+.form-panel {
+  background:
+    conic-gradient(from 90deg at var(--sq-gap) var(--sq-gap), color-mix(in oklch, var(--primary) 6%, transparent) 90deg, transparent 0) 0 0 / var(--sq-cell) var(--sq-cell),
+    var(--surface);
+}
+.form-panel .card-body { padding: 1.75rem; }
+/* form-level errors ("Invalid email or password.") come as a list: drop the bullet */
+.validation-summary-errors ul { list-style: none; padding: 0; margin: 0; }
+/* the date picker's calendar icon is drawn dark: flip it light */
+.form-control::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.6); cursor: pointer; }
+.form-label { font-size: var(--step--1); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* tables (Tickets) — Bootstrap's table reads its own variables, point them at tokens */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text);
+  --bs-table-border-color: var(--border);
+  --bs-table-hover-bg: color-mix(in oklch, var(--text) 6%, var(--surface));
+  --bs-table-hover-color: var(--text);
+}
+.table thead th { font-size: var(--step--1); color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; border-bottom-color: color-mix(in oklch, var(--text) 30%, transparent); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ticket-desc { max-width: 32rem; }
+
+/* profile details: label column + value column */
+.profile-details { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem 2rem; align-items: baseline; }
+.profile-details dt { font-size: var(--step--1); color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; }
+.profile-details dd { margin: 0; }
+.status {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  padding: 0.1em 0.6em;
+  border: 1px solid color-mix(in oklch, var(--primary) 50%, transparent);
+  color: var(--primary);
+}
+
+/* 7 · MOTION */
+:root {
+  --dur: 70ms;
+  --ease: linear;
+}
+a, .btn, .nav-link, .form-control, .form-select {
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+/* cross-fade between pages (Chrome/Edge/Safari; others just load normally).
+   Both pages must opt in — they all load site.css, so they do. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(var(--dur) * 1.5); }
+/* people who ask their OS for less motion get none */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* 8 · HOME — HERO */
+.home { counter-reset: sec; }
+.home-hero {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+  padding-block: 3rem 4rem;
+  min-height: 70vh;   /* hero fills most of the first screen */
+}
+@media (min-width: 992px) {
+  .home-hero { grid-template-columns: 1.15fr 1fr; }   /* text | visual */
+}
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.hero-title {
+  font-size: clamp(var(--step-4), 1.5rem + 4vw, 4.75rem);   /* fluid: grows with the window, capped */
+  line-height: 1.02;
+  letter-spacing: -0.02em;   /* display sizes look better tighter than body headings */
+  max-width: 16ch;        /* ch = width of a "0": keeps lines short */
+  margin-bottom: 1.25rem;
+}
+.hero-sub { font-size: var(--step-1); color: var(--muted); max-width: 46ch; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.hero-search { display: flex; max-width: 34rem; margin-top: 2rem; }
+.hero-search .form-control { border-right: 0; }
+/* the highlighted phrase sits on one row of squares: the site's motif */
+.hl {
+  background: conic-gradient(from 90deg at 3px 3px, var(--primary) 90deg, transparent 0) 0 100% / 10px 10px repeat-x;
+  padding-bottom: 0.12em;
+}
+
+/* 8 · HOME — HERO VISUAL: square field
+   Same motif as the cards: dim squares everywhere, bright squares only in a
+   circle (--spot) that wanders on its own, and follows the cursor on hover.
+   Logos hide in the grid at 15% and light up when the circle passes over them.
+   site.js must include .hero-visual in its SPOTLIGHT list. */
+/* @property lets the browser animate a variable (normally variables jump, they can't tween) */
+@property --wx { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
+@property --wy { syntax: "<percentage>"; inherits: true; initial-value: 40%; }
+.visual-squares {
+  --cell: 21px;
+  --spot: var(--wx) var(--wy);   /* where the bright circle is */
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 520px;
+  justify-self: end;
+  background: conic-gradient(from 90deg at var(--sq-gap) var(--sq-gap), color-mix(in oklch, var(--text) 7%, transparent) 90deg, transparent 0) 0 0 / var(--cell) var(--cell);
+  /* fade the field out at its edges so it has no hard border */
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  animation: wander 16s ease-in-out infinite alternate;
+}
+.visual-squares:hover { --spot: var(--mx, 50%) var(--my, 50%); }   /* cursor takes over */
+.visual-squares::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 90deg at var(--sq-gap) var(--sq-gap), var(--primary) 90deg, transparent 0) 0 0 / var(--cell) var(--cell);
+  mask-image: radial-gradient(9rem circle at var(--spot), #000, transparent);
+}
+
+/* logos: a grid with the same cell size, so each logo lands on a 2×2 block of squares */
+.field-logos {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--cell));
+  grid-auto-rows: var(--cell);
+  /* same circle as the bright squares, but the outside stays 15% visible: logos "hide" */
+  mask-image: radial-gradient(9rem circle at var(--spot), #000 35%, rgb(0 0 0 / 0.15));
+}
+.field-logo {
+  margin: var(--sq-gap) 0 0 var(--sq-gap);   /* line up with the square inside each cell */
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+}
+.field-logo img { width: 70%; height: auto; }
+.field-logo:hover { outline: 1px solid var(--primary); }
+@keyframes wander {
+  0%   { --wx: 25%; --wy: 30%; }
+  35%  { --wx: 72%; --wy: 38%; }
+  70%  { --wx: 48%; --wy: 76%; }
+  100% { --wx: 22%; --wy: 62%; }
+}
+
+/* 8 · HOME — SECTIONS */
+.home-sec { padding-block: 2.5rem; margin-block: 2.5rem; }
+.sec-title { font-size: var(--step-3); margin-bottom: 1.75rem; }
+.sec-more { margin-top: 1rem; text-align: right; }
+/* heading followed by a hairline that runs to the edge */
+.sec-title { display: flex; align-items: baseline; gap: 1.25rem; }
+.sec-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--gap); }
+.stat-num { display: block; font-family: var(--font-mono); font-weight: 700; line-height: 1; font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+.stat-label { color: var(--muted); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.1em; }
+.stat { padding-left: 1.25rem; border-left: 2px solid var(--primary); }
+
+/* reviews */
+.review-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--gap); }
+.review-quote { margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; }
+.review-quote blockquote { margin: 0; font-size: var(--step-1); line-height: 1.4; }
+.review-quote figcaption { color: var(--muted); font-size: var(--step--1); }
+.review-quote { padding-left: 1.25rem; border-left: 2px solid var(--accent); }
+
+/* how it works */
+.how-steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--gap); }
+.step-num { font-family: var(--font-mono); color: var(--accent); }
+.how-steps h3 { font-size: var(--step-1); margin: 0.5rem 0; }
+.how-steps p { color: var(--muted); }
+
+/* projects */
+.project-desc { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.project-tools { font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent); margin: 0; }
+
+/* closing call to action */
+.home-cta {
+  padding: 3rem;
+  border: 1px solid var(--border);
+  background:
+    conic-gradient(from 90deg at var(--sq-gap) var(--sq-gap), color-mix(in oklch, var(--primary) 9%, transparent) 90deg, transparent 0) 0 0 / var(--sq-cell) var(--sq-cell),
+    var(--surface);
+}
+.home-cta p { font-size: var(--step-1); color: var(--muted); }
+
+/* 8 · HOME — MOTION */
+/* sections fade up as they scroll into view. Scroll-driven animation:
+   CSS only, no JS. Browsers without support just show them normally. */
+@supports (animation-timeline: view()) {
+  .home-sec {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+  @keyframes reveal { from { opacity: 0; translate: 0 2rem; } }
+}
+
+/* kept from the ASP.NET scaffold (footer spacing, floating labels) */
+html { position: relative; min-height: 100%; }
+body { margin-bottom: 60px; }
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder { color: var(--bs-secondary-color); text-align: end; }
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder { text-align: start; }
