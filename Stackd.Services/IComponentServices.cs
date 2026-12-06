@@ -45,5 +45,9 @@ namespace Stackd.Services
         //take: how many results to return (the total count is returned too)
         ComponentSearchResult SearchComponents(string? query, IEnumerable<string> types, IEnumerable<int> tagIds,
             bool matchAllTags, string sort, bool ignoreUnreviewed, int take);
+
+        //"Ask an LLM": sends the project description plus every component's id, name and description to Gemini,
+        //and returns its 3-4 suggested approaches built only from components in the database
+        Task<List<StackSuggestion>> SuggestStacksAsync(string description);
     }
 }

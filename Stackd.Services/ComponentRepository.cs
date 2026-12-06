@@ -1,4 +1,7 @@
+using Microsoft.Extensions.Configuration;
 using Stackd.Entities;
+using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace Stackd.Services
 {
@@ -10,10 +13,116 @@ namespace Stackd.Services
         //holds the database context
         private readonly StackdDb _context;
 
-        //constructor injection of the database context
-        public ComponentRepository(StackdDb context)
+        //app settings: the Gemini model name (appsettings.json) and API key (user secrets)
+        private readonly IConfiguration _config;
+
+        //one shared HttpClient for the Gemini calls
+        private static readonly HttpClient _http = new();
+
+        //constructor injection of the database context and the configuration
+        public ComponentRepository(StackdDb context, IConfiguration config)
         {
             _context = context;
+            _config = config;
+        }
+
+        //AC 991786295 - "Ask an LLM"
+        public async Task<List<StackSuggestion>> SuggestStacksAsync(string description)
+        {
+            //the database context the LLM gets: one line per component, "id | name | description"
+            var components = _context.Components.OrderBy(c => c.Id).ToList();
+            var catalog = string.Join("\n", components.Select(c => $"{c.Id} | {c.Name} | {c.Description}"));
+
+            var prompt = $"""
+                You are helping a developer choose a tech stack. Their project:
+                {description}
+
+                Suggest 3 to 4 different approaches. Build every approach ONLY from components in this catalog (id | name | description):
+                {catalog}
+
+                For each approach, write a one-sentence summary. For each component it uses, give the component's id
+                and a short reason why it is in this approach for this specific project.
+                """;
+
+            //responseSchema forces Gemini to answer in exactly this JSON shape:
+            //[ { summary, components: [ { id, reason } ] } ]
+            var body = new
+            {
+                contents = new[] { new { parts = new[] { new { text = prompt } } } },
+                generationConfig = new
+                {
+                    responseMimeType = "application/json",
+                    responseSchema = new
+                    {
+                        type = "ARRAY",
+                        items = new
+                        {
+                            type = "OBJECT",
+                            properties = new
+                            {
+                                summary = new { type = "STRING" },
+                                components = new
+                                {
+                                    type = "ARRAY",
+                                    items = new
+                                    {
+                                        type = "OBJECT",
+                                        properties = new
+                                        {
+                                            id = new { type = "INTEGER" },
+                                            reason = new { type = "STRING" }
+                                        },
+                                        required = new[] { "id", "reason" }
+                                    }
+                                }
+                            },
+                            required = new[] { "summary", "components" }
+                        }
+                    }
+                }
+            };
+
+            var request = new HttpRequestMessage(HttpMethod.Post,
+                $"https://generativelanguage.googleapis.com/v1beta/models/{_config["Gemini:Model"]}:generateContent")
+            {
+                Content = JsonContent.Create(body)
+            };
+            request.Headers.Add("x-goog-api-key", _config["Gemini:ApiKey"]);
+
+            var response = await _http.SendAsync(request);
+            response.EnsureSuccessStatusCode();
+
+            //Gemini wraps its answer: candidates[0].content.parts[0].text holds our JSON as a string
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var answer = json.RootElement.GetProperty("candidates")[0]
+                .GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString() ?? "[]";
+
+            var approaches = JsonSerializer.Deserialize<List<GeminiApproach>>(answer,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+
+            //turn the ids back into real database components
+            var byId = components.ToDictionary(c => c.Id);
+            return approaches.Select(a => new StackSuggestion
+            {
+                Summary = a.Summary,
+                Components = a.Components
+                    .Where(p => byId.ContainsKey(p.Id))
+                    .Select(p => new SuggestedComponent { Component = byId[p.Id], Reason = p.Reason })
+                    .ToList()
+            }).ToList();
+        }
+
+        //the raw shape Gemini answers with, before ids are swapped for components
+        private class GeminiApproach
+        {
+            public string Summary { get; set; } = string.Empty;
+            public List<GeminiPick> Components { get; set; } = new();
+        }
+
+        private class GeminiPick
+        {
+            public int Id { get; set; }
+            public string Reason { get; set; } = string.Empty;
         }
 
         public IEnumerable<Component> GetComponents()

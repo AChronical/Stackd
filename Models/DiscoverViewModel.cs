@@ -23,6 +23,9 @@ namespace Stackd.Models
         public List<ComponentCardViewModel> Results { get; set; } = new();
         public int TotalCount { get; set; }
 
+        //"Ask an LLM": the project description, and the suggested approaches (null = normal search, show Results)
+        public string? AskDescription { get; set; }
+        public List<Stackd.Services.StackSuggestion>? Suggestions { get; set; }
 
         //the sort options shown in the dropdown (value, label)
         public static readonly (string Value, string Label)[] SortOptions =

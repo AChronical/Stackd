@@ -86,6 +86,23 @@ namespace Stackd.Operations.Controllers
             return View(model);
         }
 
+        //"Ask an LLM": the panel's form posts the project description here. The service sends it to Gemini with
+        //every component's id, name and description, and the suggestions replace the search results on reload.
+        //nothing is saved: leaving the page loses them.
+        [HttpPost("Discover")]
+        public async Task<IActionResult> AskLlm(string description)
+        {
+            var model = new DiscoverViewModel
+            {
+                AllTypes = _componentServices.GetComponentTypes().ToList(),
+                AllTags = _componentServices.GetAllTags().ToList(),
+                AskDescription = description,
+                Suggestions = await _componentServices.SuggestStacksAsync(description)
+            };
+
+            return View("Discover", model);
+        }
+
         //the component page, e.g. /Stackd/Component/16
         [HttpGet("Component/{id:int}")]
         public IActionResult ComponentView(int id)
