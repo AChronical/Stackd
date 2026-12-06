@@ -2,30 +2,46 @@
 @{
     //Anica Janjic 991799177
     //Form to submit new ticket
+    //AC 991786295 - styling only: Bootstrap form classes so it matches the site theme
+    ViewData["Title"] = "New Ticket";
 }
-<h1>Add a New Ticket</h1>
-@using (Html.BeginForm("AddTicket", "Stackd"))
-{
-    @Html.Label("Enter Title: ")
-    @Html.TextBoxFor(t => t.Title)
-    @Html.ValidationMessageFor(t => t.Title, "", new { @class = "text-danger" })
-    <br />
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="mb-1">Add a New Ticket</h1>
+        <p class="text-muted mb-4">Missing a component or spotted wrong info? Tell us.</p>
 
-    @Html.Label("Enter Description: ")
-    @Html.TextAreaFor(t => t.Description)
-    @Html.ValidationMessageFor(t => t.Description, "", new { @class = "text-danger" })
-    <br />
+        <div class="card form-panel">
+            <div class="card-body">
+                @using (Html.BeginForm("AddTicket", "Stackd"))
+                {
+                    <div class="mb-3">
+                        @Html.LabelFor(t => t.Title, "Title", new { @class = "form-label" })
+                        @Html.TextBoxFor(t => t.Title, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(t => t.Title, "", new { @class = "text-danger" })
+                    </div>
 
-    @Html.Label("Enter Submission Date: ")
-    @Html.TextBoxFor(t => t.DateSubmitted, "{0:yyyy-MM-ddTHH:mm}", new { type = "datetime-local" })
-    @Html.ValidationMessageFor(t => t.DateSubmitted, "", new { @class = "text-danger" })
-    <br />
+                    <div class="mb-3">
+                        @Html.LabelFor(t => t.Description, "Description", new { @class = "form-label" })
+                        @Html.TextAreaFor(t => t.Description, new { @class = "form-control", rows = 5 })
+                        @Html.ValidationMessageFor(t => t.Description, "", new { @class = "text-danger" })
+                    </div>
 
-    @Html.Label("Enter Ticket Type: ")
-    @Html.TextBoxFor(t => t.Type)
-    @Html.ValidationMessageFor(t => t.Type, "", new { @class = "text-danger" })
-    <br />
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            @Html.LabelFor(t => t.DateSubmitted, "Submission date", new { @class = "form-label" })
+                            @Html.TextBoxFor(t => t.DateSubmitted, "{0:yyyy-MM-ddTHH:mm}", new { @class = "form-control", type = "datetime-local" })
+                            @Html.ValidationMessageFor(t => t.DateSubmitted, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-sm-6">
+                            @Html.LabelFor(t => t.Type, "Ticket type", new { @class = "form-label" })
+                            @Html.TextBoxFor(t => t.Type, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(t => t.Type, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
 
-    <input type="submit" value="Add New Ticket" />
-}
-<br /> 
+                    <button type="submit" class="btn btn-primary">Add New Ticket</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

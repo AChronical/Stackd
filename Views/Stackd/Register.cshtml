@@ -3,27 +3,44 @@
 @{
     //Anica Janjic 991799177
     //form to register new user
+    //AC 991786295 - styling only: Bootstrap form classes so it matches the site theme
+    ViewData["Title"] = "Register";
 }
-<h1>Register User</h1>
-@using (Html.BeginForm("Register", "Stackd"))
-{
-    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h1 class="mb-4">Register User</h1>
 
-    @Html.Label("Enter name: ")
-    @Html.TextBoxFor(u => u.UserName)
-    @Html.ValidationMessageFor(u => u.UserName, "", new { @class = "text-danger" })
-    <br />
-    @Html.Label("Enter email: ")
-    @Html.TextBoxFor(u => u.Email)
-    @Html.ValidationMessageFor(u => u.Email, "", new { @class = "text-danger" })
-    <br />
-    @Html.Label("Enter phone number: ")
-    @Html.TextBoxFor(u => u.PhoneNumber)
-    @Html.ValidationMessageFor(u => u.PhoneNumber, "", new { @class = "text-danger" })
-    <br />
-    @Html.Label("Enter password: ")
-    @Html.TextBoxFor(u => u.Password)
-    @Html.ValidationMessageFor(u => u.Password, "", new { @class = "text-danger" })
-    <br />
-    <input type="submit" value="Register" />
-}
+        <div class="card form-panel">
+            <div class="card-body">
+                @using (Html.BeginForm("Register", "Stackd"))
+                {
+                    @Html.ValidationSummary(false, "", new { @class = "text-danger mb-3" })
+
+                    <div class="mb-3">
+                        @Html.LabelFor(u => u.UserName, "Name", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.UserName, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(u => u.UserName, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(u => u.Email, "Email", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.Email, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(u => u.Email, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(u => u.PhoneNumber, "Phone number", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.PhoneNumber, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(u => u.PhoneNumber, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="mb-4">
+                        @Html.LabelFor(u => u.Password, "Password", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.Password, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(u => u.Password, "", new { @class = "text-danger" })
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                }
+            </div>
+        </div>
+
+        <p class="text-muted mt-3">Already have an account? @Html.ActionLink("Login here", "Login", "Stackd")</p>
+    </div>
+</div>

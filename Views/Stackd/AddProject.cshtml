@@ -2,37 +2,53 @@
 @{
     //Anica Janjic 991799177
     //form to post a new project to the users profile page
+    //AC 991786295 - styling only: Bootstrap form classes so it matches the site theme
+    ViewData["Title"] = "Post a Project";
 }
-<h1>Post a Project</h1>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="mb-4">Post a Project</h1>
 
-@using (Html.BeginForm("AddProject", "Stackd"))
-{
-    @Html.Label("Enter project name: ")
-    @Html.TextBoxFor(p => p.ProjectName)
-    @Html.ValidationMessageFor(p => p.ProjectName, "", new { @class = "text-danger" })
-    <br />
+        <div class="card form-panel">
+            <div class="card-body">
+                @using (Html.BeginForm("AddProject", "Stackd"))
+                {
+                    <div class="mb-3">
+                        @Html.LabelFor(p => p.ProjectName, "Project name", new { @class = "form-label" })
+                        @Html.TextBoxFor(p => p.ProjectName, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(p => p.ProjectName, "", new { @class = "text-danger" })
+                    </div>
 
-    @Html.Label("Enter GitHub link: ")
-    @Html.TextBoxFor(p => p.GitHubLink)
-    @Html.ValidationMessageFor(p => p.GitHubLink, "", new { @class = "text-danger" })
-    <br />
+                    <div class="mb-3">
+                        @Html.LabelFor(p => p.GitHubLink, "GitHub link", new { @class = "form-label" })
+                        @Html.TextBoxFor(p => p.GitHubLink, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(p => p.GitHubLink, "", new { @class = "text-danger" })
+                    </div>
 
-    @Html.Label("Enter tools used: ")
-    @Html.TextBoxFor(p => p.Tools)
-    @Html.ValidationMessageFor(p => p.Tools, "", new { @class = "text-danger" })
-    <br />
+                    <div class="mb-3">
+                        @Html.LabelFor(p => p.Tools, "Tools used", new { @class = "form-label" })
+                        @Html.TextBoxFor(p => p.Tools, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(p => p.Tools, "", new { @class = "text-danger" })
+                    </div>
 
-    @Html.Label("Enter description: ")
-    @Html.TextAreaFor(p => p.Description)
-    @Html.ValidationMessageFor(p => p.Description, "", new { @class = "text-danger" })
-    <br />
+                    <div class="mb-3">
+                        @Html.LabelFor(p => p.Description, "Description", new { @class = "form-label" })
+                        @Html.TextAreaFor(p => p.Description, new { @class = "form-control", rows = 4 })
+                        @Html.ValidationMessageFor(p => p.Description, "", new { @class = "text-danger" })
+                    </div>
 
-    @Html.Label("Enter rating (1-10): ")
-    @Html.TextBoxFor(p => p.Rating, new { type = "number", min = "1", max = "10" })
-    @Html.ValidationMessageFor(p => p.Rating, "", new { @class = "text-danger" })
-    <br />
+                    <div class="mb-4">
+                        @Html.LabelFor(p => p.Rating, "Rating (1-10)", new { @class = "form-label" })
+                        @Html.TextBoxFor(p => p.Rating, new { @class = "form-control w-auto", type = "number", min = "1", max = "10" })
+                        @Html.ValidationMessageFor(p => p.Rating, "", new { @class = "text-danger" })
+                    </div>
 
-    <input type="submit" value="Post Project" />
-}
-<br />
-@Html.ActionLink("Back to Profile", "ProfilePage", "Stackd")
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Post Project</button>
+                        @Html.ActionLink("Back to Profile", "ProfilePage", "Stackd", null, new { @class = "btn btn-outline-primary" })
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,32 +1,48 @@
-﻿@{
+﻿@model IEnumerable<Stackd.Entities.Ticket>
+@{
     //Anica Janjic 991799177
     //This is used to display all the submitted tickets
+    //AC 991786295 - styling only: themed Bootstrap table, tags for type/status
+    ViewData["Title"] = "Tickets";
 }
-<h1>Show All Tickets</h1>
-<table border="1">
-    <thead>
-        <tr>
-            <th>Ticket Id</th>
-            <th>Title</th>
-            <th>Description</th>
-            <th>Ticket Type</th>
-            <th>Date Submitted</th>
-            <th>Status</th>
-            <th>User</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var t in Model)
-        {
-            <tr>
-                <td>@t.TicketId</td>
-                <td>@t.Title</td>
-                <td>@t.Description</td>
-                <td>@t.Type</td>
-                <td>@t.DateSubmitted</td>
-                <td>@t.Status</td>
-                <td>@t.User?.UserName</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <h1 class="mb-0">Show All Tickets</h1>
+    <a class="btn btn-primary" asp-controller="Stackd" asp-action="AddTicket">New ticket</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No tickets yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle tickets">
+            <thead>
+                <tr>
+                    <th>Ticket Id</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Ticket Type</th>
+                    <th>Date Submitted</th>
+                    <th>Status</th>
+                    <th>User</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="mono text-muted">#@t.TicketId</td>
+                        <td class="fw-semibold">@t.Title</td>
+                        <td class="text-muted ticket-desc">@t.Description</td>
+                        <td><span class="tag">@t.Type</span></td>
+                        <td class="mono text-nowrap"><time datetime="@t.DateSubmitted.ToString("s")">@t.DateSubmitted.ToString("MMM d, yyyy")</time></td>
+                        <td><span class="status">@t.Status</span></td>
+                        <td>@t.User?.UserName</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

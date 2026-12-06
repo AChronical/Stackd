@@ -3,26 +3,43 @@
 @{
     //Anica Janjic 991799177
     //this is used to allow the user to update their profile if needed
+    //AC 991786295 - styling only: Bootstrap form classes so it matches the site theme
+    ViewData["Title"] = "Update Profile";
 }
-<h1>Update Profile Information</h1>
-@using (Html.BeginForm("Update", "Stackd"))
-{
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h1 class="mb-4">Update Profile Information</h1>
 
-    @Html.Label("Enter name: ")
-    @Html.TextBoxFor(u => u.UserName)
-    @Html.ValidationMessageFor(u => u.UserName, "", new { @class = "text-danger" })
-    <br />
-    @Html.Label("Enter email: ")
-    @Html.TextBoxFor(u => u.Email)
-    @Html.ValidationMessageFor(u => u.Email, "", new { @class = "text-danger" })
-    <br />
-    @Html.Label("Enter phone number: ")
-    @Html.TextBoxFor(u => u.PhoneNumber)
-    @Html.ValidationMessageFor(u => u.PhoneNumber, "", new { @class = "text-danger" })
-    <br />
-    @Html.Label("Enter password: ")
-    @Html.TextBoxFor(u => u.Password)
-    @Html.ValidationMessageFor(u => u.Password, "", new { @class = "text-danger" })
-    <br />
-    <input type="submit" value="Update Profile" />
-}
+        <div class="card form-panel">
+            <div class="card-body">
+                @using (Html.BeginForm("Update", "Stackd"))
+                {
+                    <div class="mb-3">
+                        @Html.LabelFor(u => u.UserName, "Name", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.UserName, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(u => u.UserName, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(u => u.Email, "Email", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.Email, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(u => u.Email, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(u => u.PhoneNumber, "Phone number", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.PhoneNumber, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(u => u.PhoneNumber, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="mb-4">
+                        @Html.LabelFor(u => u.Password, "Password", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.Password, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(u => u.Password, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Update Profile</button>
+                        @Html.ActionLink("Cancel", "Profile", "Stackd", null, new { @class = "btn btn-outline-primary" })
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

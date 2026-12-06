@@ -3,20 +3,35 @@
     //Anica Janjic 991799177
     //form to login existing user
     //it will offer users to register account if they can't login
+    //AC 991786295 - styling only: Bootstrap form classes so it matches the site theme
+    ViewData["Title"] = "Login";
 }
-<h1>Login</h1>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h1 class="mb-4">Login</h1>
 
-@using (Html.BeginForm("Login", "Stackd"))
-{
-    @Html.Label("Enter email: ")
-    @Html.TextBoxFor(u => u.Email)
-    @Html.ValidationMessageFor(u => u.Email, "", new { @class = "text-danger" })
-    <br />
-    @Html.Label("Enter password: ")
-    @Html.PasswordFor(u => u.Password)
-    @Html.ValidationMessageFor(u => u.Password, "", new { @class = "text-danger" })
-    <br />
-    <input type="submit" value="Login" />
-}
-<br />
-<p>Don't have an account? @Html.ActionLink("Register here", "Register", "Stackd")</p>
+        <div class="card form-panel">
+            <div class="card-body">
+                @using (Html.BeginForm("Login", "Stackd"))
+                {
+                    @* shows "Invalid email or password." from the controller *@
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+                    <div class="mb-3">
+                        @Html.LabelFor(u => u.Email, "Email", new { @class = "form-label" })
+                        @Html.TextBoxFor(u => u.Email, new { @class = "form-control", type = "email", autocomplete = "email" })
+                        @Html.ValidationMessageFor(u => u.Email, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="mb-4">
+                        @Html.LabelFor(u => u.Password, "Password", new { @class = "form-label" })
+                        @Html.PasswordFor(u => u.Password, new { @class = "form-control", autocomplete = "current-password" })
+                        @Html.ValidationMessageFor(u => u.Password, "", new { @class = "text-danger" })
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                }
+            </div>
+        </div>
+
+        <p class="text-muted mt-3">Don't have an account? @Html.ActionLink("Register here", "Register", "Stackd")</p>
+    </div>
+</div>
