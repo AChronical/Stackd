@@ -210,7 +210,7 @@ namespace Stackd.Operations.Controllers
                 return RedirectToAction("Login");
             }
 
-            return View(user);
+            return View("UpdateUser", user);   //AC: the view file is UpdateUser.cshtml, not Update.cshtml
         }
 
         //this is used to save the updated profile information and redirect back to the profile page
@@ -237,7 +237,7 @@ namespace Stackd.Operations.Controllers
                 return RedirectToAction("Profile");
             }
 
-            return View(updatedUser);
+            return View("UpdateUser", updatedUser);
         }
 
         //this is used to display the login page to access profile page
