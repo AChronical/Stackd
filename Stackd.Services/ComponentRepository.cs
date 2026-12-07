@@ -1,32 +1,38 @@
-using Microsoft.Extensions.Configuration;
 using Stackd.Entities;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Stackd.Services
 {
-    //AC 991786295
-    //implements the component methods called by the controller, so the controller never touches the database directly.
-    //each list (pros/cons, links, tags, dependencies) is its own query by ComponentId.
+    /// <summary>
+    /// Author: AC 991786295
+    /// Implements the component methods called by the controller, so the controller never touches the database directly.
+    /// Each list (pros/cons, links, tags, dependencies) is its own query by ComponentId.
+    /// </summary>
     public class ComponentRepository : IComponentServices
     {
-        //holds the database context
+        /// <summary>The database context.</summary>
         private readonly StackdDb _context;
 
-        //app settings: the Gemini model name (appsettings.json) and API key (user secrets)
-        private readonly IConfiguration _config;
+        /// <summary>The external LLM (Gemini in production), injected so it can be swapped or faked.</summary>
+        private readonly ILlmServices _llm;
 
-        //one shared HttpClient for the Gemini calls
-        private static readonly HttpClient _http = new();
-
-        //constructor injection of the database context and the configuration
-        public ComponentRepository(StackdDb context, IConfiguration config)
+        /// <summary>
+        /// Constructor injection of the database context and the LLM service.
+        /// </summary>
+        /// <param name="context">The shared database context.</param>
+        /// <param name="llm">The LLM used by "Ask an LLM".</param>
+        public ComponentRepository(StackdDb context, ILlmServices llm)
         {
             _context = context;
-            _config = config;
+            _llm = llm;
         }
 
-        //AC 991786295 - "Ask an LLM"
+        /// <summary>
+        /// "Ask an LLM": sends the project description plus every component's id, name and description to the LLM,
+        /// then turns the ids it picks back into real database components.
+        /// </summary>
+        /// <param name="description">What the user wants to build.</param>
+        /// <returns>The suggested approaches (3-4), each with its components and a reason for each.</returns>
         public async Task<List<StackSuggestion>> SuggestStacksAsync(string description)
         {
             //the database context the LLM gets: one line per component, "id | name | description"
@@ -44,63 +50,40 @@ namespace Stackd.Services
                 and a short reason why it is in this approach for this specific project.
                 """;
 
-            //responseSchema forces Gemini to answer in exactly this JSON shape:
-            //[ { summary, components: [ { id, reason } ] } ]
-            var body = new
+            //forces the answer into exactly this shape: [ { summary, components: [ { id, reason } ] } ]
+            var schema = new
             {
-                contents = new[] { new { parts = new[] { new { text = prompt } } } },
-                generationConfig = new
+                type = "ARRAY",
+                items = new
                 {
-                    responseMimeType = "application/json",
-                    responseSchema = new
+                    type = "OBJECT",
+                    properties = new
                     {
-                        type = "ARRAY",
-                        items = new
+                        summary = new { type = "STRING" },
+                        components = new
                         {
-                            type = "OBJECT",
-                            properties = new
+                            type = "ARRAY",
+                            items = new
                             {
-                                summary = new { type = "STRING" },
-                                components = new
+                                type = "OBJECT",
+                                properties = new
                                 {
-                                    type = "ARRAY",
-                                    items = new
-                                    {
-                                        type = "OBJECT",
-                                        properties = new
-                                        {
-                                            id = new { type = "INTEGER" },
-                                            reason = new { type = "STRING" }
-                                        },
-                                        required = new[] { "id", "reason" }
-                                    }
-                                }
-                            },
-                            required = new[] { "summary", "components" }
+                                    id = new { type = "INTEGER" },
+                                    reason = new { type = "STRING" }
+                                },
+                                required = new[] { "id", "reason" }
+                            }
                         }
-                    }
+                    },
+                    required = new[] { "summary", "components" }
                 }
             };
 
-            var request = new HttpRequestMessage(HttpMethod.Post,
-                $"https://generativelanguage.googleapis.com/v1beta/models/{_config["Gemini:Model"]}:generateContent")
-            {
-                Content = JsonContent.Create(body)
-            };
-            request.Headers.Add("x-goog-api-key", _config["Gemini:ApiKey"]);
-
-            var response = await _http.SendAsync(request);
-            response.EnsureSuccessStatusCode();
-
-            //Gemini wraps its answer: candidates[0].content.parts[0].text holds our JSON as a string
-            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-            var answer = json.RootElement.GetProperty("candidates")[0]
-                .GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString() ?? "[]";
-
-            var approaches = JsonSerializer.Deserialize<List<GeminiApproach>>(answer,
+            var answer = await _llm.GenerateJsonAsync(prompt, schema);
+            var approaches = JsonSerializer.Deserialize<List<LlmApproach>>(answer,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
 
-            //turn the ids back into real database components
+            //turn the ids back into real database components; ids the LLM made up are dropped
             var byId = components.ToDictionary(c => c.Id);
             return approaches.Select(a => new StackSuggestion
             {
@@ -112,39 +95,61 @@ namespace Stackd.Services
             }).ToList();
         }
 
-        //the raw shape Gemini answers with, before ids are swapped for components
-        private class GeminiApproach
+        /// <summary>The raw shape of one approach in the LLM's answer, before ids are swapped for components.</summary>
+        private class LlmApproach
         {
+            /// <summary>One-sentence summary of the approach.</summary>
             public string Summary { get; set; } = string.Empty;
-            public List<GeminiPick> Components { get; set; } = new();
+
+            /// <summary>The components picked for this approach.</summary>
+            public List<LlmPick> Components { get; set; } = new();
         }
 
-        private class GeminiPick
+        /// <summary>One component the LLM picked, by database id.</summary>
+        private class LlmPick
         {
+            /// <summary>The component's database id.</summary>
             public int Id { get; set; }
+
+            /// <summary>Why the component is in this approach.</summary>
             public string Reason { get; set; } = string.Empty;
         }
 
+        /// <summary>
+        /// Returns every component, sorted by name.
+        /// </summary>
         public IEnumerable<Component> GetComponents()
         {
             return _context.Components.OrderBy(c => c.Name).ToList();
         }
 
+        /// <summary>
+        /// Returns one component, or null if the id doesn't exist.
+        /// </summary>
         public Component? GetComponentById(int componentId)
         {
             return _context.Components.FirstOrDefault(c => c.Id == componentId);
         }
 
+        /// <summary>
+        /// Returns a component's pros and cons.
+        /// </summary>
         public IEnumerable<ComponentProCon> GetProsCons(int componentId)
         {
             return _context.ComponentProCons.Where(p => p.ComponentId == componentId).ToList();
         }
 
+        /// <summary>
+        /// Returns a component's documentation and popular project links.
+        /// </summary>
         public IEnumerable<ComponentLink> GetLinks(int componentId)
         {
             return _context.ComponentLinks.Where(l => l.ComponentId == componentId).ToList();
         }
 
+        /// <summary>
+        /// Returns the tags a component has, through the ComponentTag join table.
+        /// </summary>
         public IEnumerable<Tag> GetTags(int componentId)
         {
             //go through the ComponentTag link table to reach the shared Tag rows
@@ -154,6 +159,9 @@ namespace Stackd.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Returns the components this component depends on.
+        /// </summary>
         public IEnumerable<Component> GetDependencies(int componentId)
         {
             //go through the ComponentDependency table to reach the components it depends on
@@ -163,11 +171,17 @@ namespace Stackd.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Returns every tag, sorted by name.
+        /// </summary>
         public IEnumerable<Tag> GetAllTags()
         {
             return _context.Tags.OrderBy(t => t.Name).ToList();
         }
 
+        /// <summary>
+        /// Returns the components that depend on this one ("Used by").
+        /// </summary>
         public IEnumerable<Component> GetDependents(int componentId)
         {
             //same table as GetDependencies, read the other way around
@@ -178,11 +192,17 @@ namespace Stackd.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Returns every distinct component type.
+        /// </summary>
         public IEnumerable<string> GetComponentTypes()
         {
             return _context.Components.Select(c => c.Type).Distinct().OrderBy(t => t).ToList();
         }
 
+        /// <summary>
+        /// Returns the tags of several components in one query, keyed by component id.
+        /// </summary>
         public Dictionary<int, List<Tag>> GetTagsForComponents(IEnumerable<int> componentIds)
         {
             var ids = componentIds.ToList();
@@ -194,6 +214,9 @@ namespace Stackd.Services
                 .ToDictionary(g => g.Key, g => g.Select(x => x.Tag).ToList());
         }
 
+        /// <summary>
+        /// Filters, ranks and sorts components for the Discover page (see IComponentServices for each parameter).
+        /// </summary>
         public ComponentSearchResult SearchComponents(string? query, IEnumerable<string> types, IEnumerable<int> tagIds,
             bool matchAllTags, string sort, bool ignoreUnreviewed, int take)
         {
