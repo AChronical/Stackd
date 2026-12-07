@@ -152,8 +152,21 @@ namespace Stackd.Operations.Controllers
         [HttpPost("NewTicket")]
         public IActionResult AddTicket(Ticket ticket)
         {
+            //this is used to confirm the user is logged in before allowing user to submit ticket 
+            int? userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            //this is used to reload the form if there is a null value
+            if (ticket == null)
+            {
+                return View(new Ticket());
+            }
+
             //This is used to verify the user is logged in and then grab their UserId and save it onto the ticket
-            ticket.UserId = int.Parse(User.FindFirst("UserId")!.Value);
+            ticket.UserId = userId.Value;            
             //this is used to ensure there is no UserId error that arises as it is not meant to be inputted
             ModelState.Remove(nameof(Ticket.UserId));
 
