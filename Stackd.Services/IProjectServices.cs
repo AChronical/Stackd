@@ -5,17 +5,25 @@ using System.Text;
 
 namespace Stackd.Services
 {
-    //Anica Janjic 991799177
-    //this is used to specify what methods exist for project posting feature
+    /// <summary>
+    /// Anica Janjic 991799177
+    /// this is used to specify what methods exist for project posting feature
+    /// </summary>
     public interface IProjectServices
     {
-        //this is used to return a list of all posted projects
+        /// <summary>
+        /// this is used to return a list of all posted projects
+        /// </summary>
         IEnumerable<Project> GetProjects();
 
-        //this is used to return a list of projects posted by a specific user
+        /// <summary>
+        /// this is used to return a list of projects posted by a specific user
+        /// </summary>
         IEnumerable<Project> GetProjectsByUserId(int userId);
 
-        //this is used to add project and then save into the database
+        /// <summary>
+        /// this is used to add project and then save into the database
+        /// </summary>
         Project AddProject(Project project);
     }
 }

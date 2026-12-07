@@ -6,10 +6,15 @@ using System.Text;
 
 namespace Stackd.Services.Seeding
 {
-    //Anica Janjic 991799177
-    //This class is used to seed the data for the user database
+    /// <summary>
+    /// Anica Janjic 991799177
+    /// This class is used to seed the data for the user database
+    /// </summary>
     public static class UserSeedExtension
     {
+        /// <summary>
+        /// Adds the sample users as seed data (HasData).
+        /// </summary>
         public static void SeedUsers(this ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>().HasData(

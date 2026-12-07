@@ -7,11 +7,16 @@ using System.Text;
 
 namespace Stackd.Services.Seeding
 {
-    //Anica Janjic 991799177
-    //This class is used to seed the data for the ticket database
-    //this is public data for users to see if their concerns are being addressed or if a similar concern has been reported
+    /// <summary>
+    /// Anica Janjic 991799177
+    /// This class is used to seed the data for the ticket database
+    /// this is public data for users to see if their concerns are being addressed or if a similar concern has been reported
+    /// </summary>
     public static  class TicketSeedExtension
     {
+        /// <summary>
+        /// Adds the sample tickets as seed data (HasData).
+        /// </summary>
         public static void SeedTickets(this ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Ticket>().HasData(

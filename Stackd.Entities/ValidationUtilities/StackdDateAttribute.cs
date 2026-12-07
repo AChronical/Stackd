@@ -5,10 +5,17 @@ using System.Text;
 
 namespace Stackd.Entities.ValidationUtilities
 {
+    /// <summary>
+    /// Author: Anica Janjic 991799177
+    /// Custom validation attribute (inherits ValidationAttribute) that only accepts today's date.
+    /// </summary>
     public class StackdDateAttribute : ValidationAttribute
     {
-        //Anica Janjic 991799177
-        //This is used to create the validation to ensure the current date is always selectted for submission for tickets
+        /// <summary>
+        /// Author: Anica Janjic 991799177
+        /// This is used to create the validation to ensure the current date is always selectted for submission for tickets.
+        /// Accepts a DateTime or DateOnly equal to today.
+        /// </summary>
         protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
         {
             if (value is DateTime dateTime)
