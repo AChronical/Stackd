@@ -94,15 +94,9 @@ namespace Stackd.Operations.Controllers
                 AllTypes = _componentServices.GetComponentTypes().ToList(),
                 AllTags = _componentServices.GetAllTags().ToList(),
                 TotalCount = result.TotalCount,
-                Results = result.Components.Select(c => new ComponentCardViewModel
-                {
-                    Component = c,
-                    //cards show the tag without its "Category:" part
-                    TagLabels = tagsByComponent.GetValueOrDefault(c.Id, new List<Tag>())
-                        .Select(t => ComponentCardViewModel.ShortTagName(t.Name))
-                        .ToList(),
-                    AverageRating = ratingsByComponent.TryGetValue(c.Id, out var rating) ? rating : null
-                }).ToList()
+                Results = result.Components
+                    .Select(c => BuildCard<ComponentCardViewModel>(c, tagsByComponent, ratingsByComponent))
+                    .ToList()
             };
 
             return View("Discover", model);   //named, because AskLlm reuses this action to show validation errors
@@ -129,11 +123,53 @@ namespace Stackd.Operations.Controllers
             {
                 AllTypes = _componentServices.GetComponentTypes().ToList(),
                 AllTags = _componentServices.GetAllTags().ToList(),
-                AskDescription = description,
-                Suggestions = await _componentServices.SuggestStacksAsync(description)
+                AskDescription = description
             };
 
+            var approaches = await _componentServices.SuggestStacksAsync(description);
+
+            //the suggested cards show tags and scores like normal cards, so load those for every picked component at once
+            var pickedIds = approaches.SelectMany(a => a.Components).Select(p => p.Component.Id).Distinct().ToList();
+            var tagsByComponent = _componentServices.GetTagsForComponents(pickedIds);
+            var ratingsByComponent = _reviewServices.GetAverageRatings(pickedIds);
+
+            model.Suggestions = approaches.Select(a => new ApproachViewModel
+            {
+                Summary = a.Summary,
+                Cards = a.Components.Select(p =>
+                {
+                    //same card-filling code as Discover's results, then the subclass adds its own field
+                    var card = BuildCard<SuggestedCardViewModel>(p.Component, tagsByComponent, ratingsByComponent);
+                    card.Reason = p.Reason;
+                    return card;
+                }).ToList()
+            }).ToList();
+
             return View("Discover", model);
+        }
+
+        /// <summary>
+        /// Author: AC 991786295
+        /// Fills in a component card (the component, its short tag labels and its average score).
+        /// Generic so both ComponentCardViewModel and its subclass SuggestedCardViewModel reuse this code.
+        /// </summary>
+        /// <typeparam name="TCard">The card class to create: ComponentCardViewModel or a subclass of it.</typeparam>
+        /// <param name="component">The component the card shows.</param>
+        /// <param name="tagsByComponent">Tags of the components being shown, keyed by component id.</param>
+        /// <param name="ratingsByComponent">Average scores of the components being shown, keyed by component id.</param>
+        /// <returns>The filled-in card.</returns>
+        private static TCard BuildCard<TCard>(Component component, Dictionary<int, List<Tag>> tagsByComponent,
+            Dictionary<int, double> ratingsByComponent) where TCard : ComponentCardViewModel, new()
+        {
+            return new TCard
+            {
+                Component = component,
+                //cards show the tag without its "Category:" part
+                TagLabels = tagsByComponent.GetValueOrDefault(component.Id, new List<Tag>())
+                    .Select(t => ComponentCardViewModel.ShortTagName(t.Name))
+                    .ToList(),
+                AverageRating = ratingsByComponent.TryGetValue(component.Id, out var rating) ? rating : null
+            };
         }
 
         /// <summary>

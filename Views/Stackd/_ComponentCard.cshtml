@@ -1,7 +1,8 @@
 @model Stackd.Models.ComponentCardViewModel
 @{
     //AC 991786295
-    //one component card (logo, score, name, tags). Used by Discover and the home page.
+    //one component card (logo, score, name, tags). Used by Discover, the home page and Ask an LLM.
+    //polymorphism: an "Ask an LLM" card is a SuggestedCardViewModel (a subclass), so it also shows why it was picked.
 }
 <div class="card h-100">
     <div class="card-body">
@@ -21,5 +22,9 @@
                 <span class="tag">@label</span>
             }
         </div>
+        @if (Model is Stackd.Models.SuggestedCardViewModel suggested)
+        {
+            <p class="card-text small text-muted mt-2 mb-0">@suggested.Reason</p>
+        }
     </div>
 </div>

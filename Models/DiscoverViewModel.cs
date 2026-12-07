@@ -62,7 +62,7 @@ namespace Stackd.Models
         /// <summary>
         /// The LLM's suggested approaches; null means show the normal search results.
         /// </summary>
-        public List<Stackd.Services.StackSuggestion>? Suggestions { get; set; }
+        public List<ApproachViewModel>? Suggestions { get; set; }
 
         /// <summary>
         /// the sort options shown in the dropdown (value, label)
@@ -105,4 +105,33 @@ namespace Stackd.Models
             name.Contains(':') ? name[(name.IndexOf(':') + 1)..].Trim() : name;
     }
 
+    /// <summary>
+    /// Author: AC 991786295
+    /// A component card suggested by "Ask an LLM". Inherits everything a normal card has (component, tags, rating)
+    /// and adds why the LLM picked it, so the same _ComponentCard partial can draw both kinds.
+    /// </summary>
+    public class SuggestedCardViewModel : ComponentCardViewModel
+    {
+        /// <summary>
+        /// Why the LLM put this component in the approach.
+        /// </summary>
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Author: AC 991786295
+    /// One approach suggested by "Ask an LLM", ready for the view: its summary and its cards.
+    /// </summary>
+    public class ApproachViewModel
+    {
+        /// <summary>
+        /// One-sentence summary of the approach.
+        /// </summary>
+        public string Summary { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The approach's components, as suggested cards.
+        /// </summary>
+        public List<SuggestedCardViewModel> Cards { get; set; } = new();
+    }
 }

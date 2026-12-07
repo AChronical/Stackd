@@ -115,18 +115,10 @@
             <div class="card-body">
                 <p>@approach.Summary</p>
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
-                    @foreach (var pick in approach.Components)
+                    @foreach (var card in approach.Cards)
                     {
                         <div class="col">
-                            <div class="card h-100">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center gap-2 mb-2">
-                                        <img class="logo" src="@(pick.Component.LogoUrl ?? Url.Content("~/img/default-logo.svg"))" alt="@pick.Component.Name logo" width="32" height="32" />
-                                        <a class="stretched-link fw-semibold" asp-controller="Stackd" asp-action="ComponentView" asp-route-id="@pick.Component.Id">@pick.Component.Name</a>
-                                    </div>
-                                    <p class="card-text small text-muted mb-0">@pick.Reason</p>
-                                </div>
-                            </div>
+                            <partial name="_ComponentCard" model="card" />
                         </div>
                     }
                 </div>
