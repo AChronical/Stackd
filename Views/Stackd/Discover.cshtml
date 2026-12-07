@@ -13,6 +13,9 @@
     loadMoreParams.Add(new("sort", Model.Sort));
     if (Model.IgnoreUnreviewed) loadMoreParams.Add(new("ignoreUnreviewed", "true"));
     loadMoreParams.Add(new("show", (Model.Show + 100).ToString()));
+    //the Ask an LLM panel stays open after asking, or when the description failed validation
+    var askOpen = Model.Suggestions != null || !ViewData.ModelState.IsValid;
+
     var loadMoreUrl = Url.Action("Discover", "Stackd") + QueryString.Create(loadMoreParams) + "#result-" + (Model.Show + 1);
 }
 
@@ -82,18 +85,19 @@
 
 @* "Ask an LLM": the button expands the panel (Bootstrap's collapse), the panel's form posts the description to the server *@
 <button class="btn btn-outline-primary mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#ask-llm"
-        aria-expanded="@(Model.Suggestions != null ? "true" : "false")" aria-controls="ask-llm">
+        aria-expanded="@(askOpen ? "true" : "false")" aria-controls="ask-llm">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="me-1 align-text-top">
         <path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" />
     </svg>
     Ask an LLM
 </button>
 
-<div class="collapse mb-4 @(Model.Suggestions != null ? "show" : "")" id="ask-llm">
+<div class="collapse mb-4 @(askOpen ? "show" : "")" id="ask-llm">
     <form method="post" asp-controller="Stackd" asp-action="AskLlm" class="card card-body">
         <label class="form-label" for="description">Describe the project you want to make</label>
         <textarea class="form-control mb-2" id="description" name="description" rows="3"
                   placeholder="e.g. a multiplayer browser game with accounts and a leaderboard">@Model.AskDescription</textarea>
+        <span class="text-danger small d-block mb-2">@Html.ValidationMessage("description")</span>
         <div>
             <button class="btn btn-primary" type="submit">Suggest stacks</button>
         </div>

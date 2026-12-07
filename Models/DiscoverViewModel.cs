@@ -2,32 +2,71 @@ using Stackd.Entities;
 
 namespace Stackd.Models
 {
-    //AC 991786295
-    //everything the Discover (search) page needs: what the user searched for, the filter options, and the results
+    /// <summary>
+    /// AC 991786295
+    /// everything the Discover (search) page needs: what the user searched for, the filter options, and the results
+    /// </summary>
     public class DiscoverViewModel
     {
-        //what the user searched / picked (read back from the URL so the form stays filled in)
+        /// <summary>
+        /// what the user searched / picked (read back from the URL so the form stays filled in)
+        /// </summary>
         public string? Query { get; set; }
+        /// <summary>
+        /// The component types ticked in the Type filter.
+        /// </summary>
         public List<string> SelectedTypes { get; set; } = new();
+        /// <summary>
+        /// The tag ids ticked in the Tags filter.
+        /// </summary>
         public List<int> SelectedTagIds { get; set; } = new();
+        /// <summary>
+        /// True = components need ALL selected tags (AND); false = ANY of them (OR).
+        /// </summary>
         public bool MatchAllTags { get; set; }
+        /// <summary>
+        /// The selected sort option's value (see SortOptions).
+        /// </summary>
         public string Sort { get; set; } = "popular";
+        /// <summary>
+        /// True leaves out unreviewed components in score sorts; false counts them as 5.
+        /// </summary>
         public bool IgnoreUnreviewed { get; set; }
+        /// <summary>
+        /// How many results to show (grows by 100 with Load more).
+        /// </summary>
         public int Show { get; set; }
 
-        //filter options to pick from
+        /// <summary>
+        /// filter options to pick from
+        /// </summary>
         public List<string> AllTypes { get; set; } = new();
+        /// <summary>
+        /// Every tag, for the Tags filter.
+        /// </summary>
         public List<Tag> AllTags { get; set; } = new();
 
-        //results
+        /// <summary>
+        /// results
+        /// </summary>
         public List<ComponentCardViewModel> Results { get; set; } = new();
+        /// <summary>
+        /// How many components match in total, before the Show limit.
+        /// </summary>
         public int TotalCount { get; set; }
 
-        //"Ask an LLM": the project description, and the suggested approaches (null = normal search, show Results)
+        /// <summary>
+        /// "Ask an LLM": the project description, and the suggested approaches (null = normal search, show Results)
+        /// </summary>
         public string? AskDescription { get; set; }
+        /// <summary>
+        /// The LLM's suggested approaches; null means show the normal search results.
+        /// </summary>
         public List<Stackd.Services.StackSuggestion>? Suggestions { get; set; }
 
-        //the sort options shown in the dropdown (value, label)
+        /// <summary>
+        /// the sort options shown in the dropdown (value, label)
+        /// </summary>
         public static readonly (string Value, string Label)[] SortOptions =
         [
             ("relevance", "Relevance"),
@@ -39,19 +78,31 @@ namespace Stackd.Models
         ];
     }
 
-    //one card in the Discover grid
+    /// <summary>
+    /// one card in the Discover grid
+    /// </summary>
     public class ComponentCardViewModel
     {
+        /// <summary>
+        /// The component this card shows.
+        /// </summary>
         public Component Component { get; set; } = new();
 
-        //tag names with the "Category:" part cut off
+        /// <summary>
+        /// tag names with the "Category:" part cut off
+        /// </summary>
         public List<string> TagLabels { get; set; } = new();
 
-        //average review score, null when nobody has reviewed it yet
+        /// <summary>
+        /// average review score, null when nobody has reviewed it yet
+        /// </summary>
         public double? AverageRating { get; set; }
 
-        //cards show a tag without its "Category:" part, e.g. "Domain: Web" -> "Web"
+        /// <summary>
+        /// cards show a tag without its "Category:" part, e.g. "Domain: Web" -&gt; "Web"
+        /// </summary>
         public static string ShortTagName(string name) =>
             name.Contains(':') ? name[(name.IndexOf(':') + 1)..].Trim() : name;
     }
+
 }
