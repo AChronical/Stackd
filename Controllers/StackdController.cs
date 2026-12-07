@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Stackd.Entities;
 using Stackd.Models;
@@ -7,24 +8,39 @@ using System.Security.Claims;
 
 namespace Stackd.Operations.Controllers
 {
-    //Anica Janjic 991799177 - Ticket, Project and User information
+    /// <summary>
+    /// Anica Janjic 991799177 - Ticket, Project and User information
+    /// </summary>
     [Route("Stackd")]
     public class StackdController : Controller
     {
-        //This creates the reference to the ticket service class (dependency injection)
+        /// <summary>
+        /// This creates the reference to the ticket service class (dependency injection)
+        /// </summary>
         private ITicketServices _ticketServices;
 
-        //This creates the reference to the user service class (dependency injection)
+        /// <summary>
+        /// This creates the reference to the user service class (dependency injection)
+        /// </summary>
         private IUserServices _userServices;
 
-        //This creates the reference to the project service class (dependency injection)
+        /// <summary>
+        /// This creates the reference to the project service class (dependency injection)
+        /// </summary>
         private IProjectServices _projectServices;
 
-        //AC 991786295 - component and review services (dependency injection)
+        /// <summary>
+        /// AC 991786295 - component and review services (dependency injection)
+        /// </summary>
         private IComponentServices _componentServices;
+        /// <summary>
+        /// AC 991786295 - review data for Discover and the component page (dependency injection).
+        /// </summary>
         private IReviewServices _reviewServices;
 
-        //constructor to pass all the services classes implementations
+        /// <summary>
+        /// constructor to pass all the services classes implementations
+        /// </summary>
         public StackdController(ITicketServices ticketServices, IUserServices userServices,
             IComponentServices componentServices, IReviewServices reviewServices, IProjectServices projectServices)
         {
@@ -37,11 +53,17 @@ namespace Stackd.Operations.Controllers
 
         //AC 991786295 - Discover (search) and Component pages:
 
-        //how many cards "Load more" adds each time
+        /// <summary>
+        /// Author: AC 991786295
+        /// how many cards "Load more" adds each time
+        /// </summary>
         private const int PageSize = 100;
 
-        //the search page. Every filter comes from the URL query string, e.g.
-        // /Stackd/Discover?q=python&types=Language&tags=3&tags=7&all=true&sort=score_desc&ignoreUnreviewed=true&show=200
+        /// <summary>
+        /// Author: AC 991786295
+        /// the search page. Every filter comes from the URL query string, e.g.
+        /// /Stackd/Discover?q=python&amp;types=Language&amp;tags=3&amp;tags=7&amp;all=true&amp;sort=score_desc&amp;ignoreUnreviewed=true&amp;show=200
+        /// </summary>
         [HttpGet("Discover")]
         public IActionResult Discover(string? q, List<string> types, List<int> tags, bool all = false,
             string? sort = null, bool ignoreUnreviewed = false, int show = PageSize)
@@ -72,38 +94,88 @@ namespace Stackd.Operations.Controllers
                 AllTypes = _componentServices.GetComponentTypes().ToList(),
                 AllTags = _componentServices.GetAllTags().ToList(),
                 TotalCount = result.TotalCount,
-                Results = result.Components.Select(c => new ComponentCardViewModel
-                {
-                    Component = c,
-                    //cards show the tag without its "Category:" part
-                    TagLabels = tagsByComponent.GetValueOrDefault(c.Id, new List<Tag>())
-                        .Select(t => ComponentCardViewModel.ShortTagName(t.Name))
-                        .ToList(),
-                    AverageRating = ratingsByComponent.TryGetValue(c.Id, out var rating) ? rating : null
-                }).ToList()
+                Results = result.Components
+                    .Select(c => BuildCard<ComponentCardViewModel>(c, tagsByComponent, ratingsByComponent))
+                    .ToList()
             };
 
-            return View(model);
+            return View("Discover", model);   //named, because AskLlm reuses this action to show validation errors
         }
 
-        //"Ask an LLM": the panel's form posts the project description here. The service sends it to Gemini with
-        //every component's id, name and description, and the suggestions replace the search results on reload.
-        //nothing is saved: leaving the page loses them.
+        /// <summary>
+        /// Author: AC 991786295
+        /// "Ask an LLM": the panel's form posts the project description here. The service sends it to Gemini with
+        /// every component's id, name and description, and the suggestions replace the search results on reload.
+        /// nothing is saved: leaving the page loses them.
+        /// </summary>
         [HttpPost("Discover")]
-        public async Task<IActionResult> AskLlm(string description)
+        public async Task<IActionResult> AskLlm(
+            [Required(ErrorMessage = "Describe the project you want to make.")]
+            [StringLength(2000, ErrorMessage = "Keep the description under 2000 characters.")] string description)
         {
+            //an empty or huge description would waste a Gemini call, so show the normal page with the error instead
+            if (!ModelState.IsValid)
+            {
+                return Discover(null, new List<string>(), new List<int>());
+            }
+
             var model = new DiscoverViewModel
             {
                 AllTypes = _componentServices.GetComponentTypes().ToList(),
                 AllTags = _componentServices.GetAllTags().ToList(),
-                AskDescription = description,
-                Suggestions = await _componentServices.SuggestStacksAsync(description)
+                AskDescription = description
             };
+
+            var approaches = await _componentServices.SuggestStacksAsync(description);
+
+            //the suggested cards show tags and scores like normal cards, so load those for every picked component at once
+            var pickedIds = approaches.SelectMany(a => a.Components).Select(p => p.Component.Id).Distinct().ToList();
+            var tagsByComponent = _componentServices.GetTagsForComponents(pickedIds);
+            var ratingsByComponent = _reviewServices.GetAverageRatings(pickedIds);
+
+            model.Suggestions = approaches.Select(a => new ApproachViewModel
+            {
+                Summary = a.Summary,
+                Cards = a.Components.Select(p =>
+                {
+                    //same card-filling code as Discover's results, then the subclass adds its own field
+                    var card = BuildCard<SuggestedCardViewModel>(p.Component, tagsByComponent, ratingsByComponent);
+                    card.Reason = p.Reason;
+                    return card;
+                }).ToList()
+            }).ToList();
 
             return View("Discover", model);
         }
 
-        //the component page, e.g. /Stackd/Component/16
+        /// <summary>
+        /// Author: AC 991786295
+        /// Fills in a component card (the component, its short tag labels and its average score).
+        /// Generic so both ComponentCardViewModel and its subclass SuggestedCardViewModel reuse this code.
+        /// </summary>
+        /// <typeparam name="TCard">The card class to create: ComponentCardViewModel or a subclass of it.</typeparam>
+        /// <param name="component">The component the card shows.</param>
+        /// <param name="tagsByComponent">Tags of the components being shown, keyed by component id.</param>
+        /// <param name="ratingsByComponent">Average scores of the components being shown, keyed by component id.</param>
+        /// <returns>The filled-in card.</returns>
+        private static TCard BuildCard<TCard>(Component component, Dictionary<int, List<Tag>> tagsByComponent,
+            Dictionary<int, double> ratingsByComponent) where TCard : ComponentCardViewModel, new()
+        {
+            return new TCard
+            {
+                Component = component,
+                //cards show the tag without its "Category:" part
+                TagLabels = tagsByComponent.GetValueOrDefault(component.Id, new List<Tag>())
+                    .Select(t => ComponentCardViewModel.ShortTagName(t.Name))
+                    .ToList(),
+                AverageRating = ratingsByComponent.TryGetValue(component.Id, out var rating) ? rating : null
+            };
+        }
+
+        /// <summary>
+        /// Author: AC 991786295
+        /// the component page, e.g. /Stackd/Component/16
+        /// </summary>
         [HttpGet("Component/{id:int}")]
         public IActionResult ComponentView(int id)
         {
@@ -130,8 +202,10 @@ namespace Stackd.Operations.Controllers
             return View(model);
         }
 
-        //This is the ticket portion:
-        //this is used to fetch the ticket data from service class and pass to the ShowTickets page
+        /// <summary>
+        /// This is the ticket portion:
+        /// this is used to fetch the ticket data from service class and pass to the ShowTickets page
+        /// </summary>
         [HttpGet("ShowTickets")]
         [HttpGet("TicketList")]
         public IActionResult ShowTickets()
@@ -139,7 +213,9 @@ namespace Stackd.Operations.Controllers
             return View(_ticketServices.GetTickets());
         }
 
-        //this is used to display the empty create ticket form
+        /// <summary>
+        /// this is used to display the empty create ticket form
+        /// </summary>
         [HttpGet("CreateTicket")]
         [HttpGet("NewTicket")]
         public IActionResult AddTicket()
@@ -147,7 +223,9 @@ namespace Stackd.Operations.Controllers
             return View();
         }
 
-        //This is used to post the information submitted from the ticket form into the database and display it
+        /// <summary>
+        /// This is used to post the information submitted from the ticket form into the database and display it
+        /// </summary>
         [HttpPost("CreateTicket")]
         [HttpPost("NewTicket")]
         public IActionResult AddTicket(Ticket ticket)
@@ -181,8 +259,10 @@ namespace Stackd.Operations.Controllers
             return View(ticket);
         }
 
-        //This is the user portion:
-        //this is used to display the users profile page
+        /// <summary>
+        /// This is the user portion:
+        /// this is used to display the users profile page
+        /// </summary>
         [HttpGet("ProfilePage")]
         [HttpGet("UserProfile")]
         public IActionResult Profile()
@@ -205,7 +285,9 @@ namespace Stackd.Operations.Controllers
             return View("ProfilePage",user);
         }
 
-        //this is used to display the users profile page prior to update changes
+        /// <summary>
+        /// this is used to display the users profile page prior to update changes
+        /// </summary>
         [HttpGet("UpdateUser")]
         public IActionResult Update()
         {
@@ -226,7 +308,9 @@ namespace Stackd.Operations.Controllers
             return View("UpdateUser", user);   //AC: the view file is UpdateUser.cshtml, not Update.cshtml
         }
 
-        //this is used to save the updated profile information and redirect back to the profile page
+        /// <summary>
+        /// this is used to save the updated profile information and redirect back to the profile page
+        /// </summary>
         [HttpPost("UpdateUser")]
         public IActionResult Update(User updatedUser)
         {
@@ -253,7 +337,9 @@ namespace Stackd.Operations.Controllers
             return View("UpdateUser", updatedUser);
         }
 
-        //this is used to display the login page to access profile page
+        /// <summary>
+        /// this is used to display the login page to access profile page
+        /// </summary>
         [HttpGet("Login")]
         [HttpGet("SignIn")]
         public IActionResult Login()
@@ -261,7 +347,9 @@ namespace Stackd.Operations.Controllers
             return View();
         }
 
-        //this is used to allow users to login and verify if the login is correct by User Id
+        /// <summary>
+        /// this is used to allow users to login and verify if the login is correct by User Id
+        /// </summary>
         [HttpPost("Login")]
         [HttpPost("SignIn")]
         public IActionResult Login(string email, string password)
@@ -287,7 +375,9 @@ namespace Stackd.Operations.Controllers
             return RedirectToAction("ProfilePage");
         }
 
-        //this is used to display the empty create ticket form
+        /// <summary>
+        /// this is used to display the empty create ticket form
+        /// </summary>
         [HttpGet("Register")]
         [HttpGet("SignUp")]
         public IActionResult Register()
@@ -295,7 +385,9 @@ namespace Stackd.Operations.Controllers
             return View();
         }
 
-        //This is used to post the information submitted from the registration form into the database and display it
+        /// <summary>
+        /// This is used to post the information submitted from the registration form into the database and display it
+        /// </summary>
         [HttpPost("Register")]
         [HttpPost("SignUp")]
         public IActionResult Register(User user)
@@ -315,7 +407,9 @@ namespace Stackd.Operations.Controllers
             return View(user);
         }
 
-        //this is used to display the empty add project form for the user
+        /// <summary>
+        /// this is used to display the empty add project form for the user
+        /// </summary>
         [HttpGet("AddProject")]
         public IActionResult AddProject()
         {
@@ -329,7 +423,9 @@ namespace Stackd.Operations.Controllers
             return View(new Project());
         }
 
-        //This is used to post the project submitted from the user into the database and display in the profile page
+        /// <summary>
+        /// This is used to post the project submitted from the user into the database and display in the profile page
+        /// </summary>
         [HttpPost("AddProject")]
         public IActionResult AddProject(Project project)
         {

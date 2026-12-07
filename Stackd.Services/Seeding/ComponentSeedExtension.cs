@@ -3,27 +3,56 @@ using Stackd.Entities;
 
 namespace Stackd.Services.Seeding
 {
-    // Seed data for Components, their child tables (pros/cons, links, tags, dependencies), and Reviews.
-    // Hook it up from the DbContext:
-    //
-    //     protected override void OnModelCreating(ModelBuilder modelBuilder)
-    //     {
-    //         modelBuilder.SeedComponentsAndReviews();
-    //     }
+    /// <summary>
+    /// Author: AC 991786295
+    /// Seed data for Components, their child tables (pros/cons, links, tags, dependencies), and Reviews.
+    /// Hook it up from the DbContext:
+    ///
+    /// protected override void OnModelCreating(ModelBuilder modelBuilder)
+    /// {
+    /// modelBuilder.SeedComponentsAndReviews();
+    /// }
+    /// </summary>
     public static class ComponentSeedExtension
     {
+        /// <summary>
+        /// Base URL of the devicon CDN the logos come from.
+        /// </summary>
         private const string Icons = "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/";
 
-        // Everything about one component in one place, so the seed stays readable.
-        // It gets expanded into rows for each table in SeedComponentsAndReviews.
+        /// <summary>
+        /// Everything about one component in one place, so the seed stays readable.
+        /// It gets expanded into rows for each table in SeedComponentsAndReviews.
+        /// </summary>
         private class SeedEntry
         {
+            /// <summary>
+            /// The component row itself.
+            /// </summary>
             public Component Component { get; set; } = new();
+            /// <summary>
+            /// Its pros.
+            /// </summary>
             public string[] Pros { get; set; } = [];
+            /// <summary>
+            /// Its cons.
+            /// </summary>
             public string[] Cons { get; set; } = [];
+            /// <summary>
+            /// Its tag names (tags are created once and shared).
+            /// </summary>
             public string[] Tags { get; set; } = [];
+            /// <summary>
+            /// Ids of the components it depends on.
+            /// </summary>
             public int[] DependsOn { get; set; } = [];
+            /// <summary>
+            /// Documentation links (name, url).
+            /// </summary>
             public (string Name, string Url)[] Docs { get; set; } = [];
+            /// <summary>
+            /// Popular project links (name, url).
+            /// </summary>
             public (string Name, string Url)[] Projects { get; set; } = [];
         }
 
@@ -292,6 +321,9 @@ namespace Stackd.Services.Seeding
             }
         ];
 
+        /// <summary>
+        /// Adds every component, its child rows and the reviews as seed data (HasData).
+        /// </summary>
         public static void SeedComponentsAndReviews(this ModelBuilder modelBuilder)
         {
             // Expand the entries into one list of rows per table, numbering the IDs in order.

@@ -5,13 +5,28 @@ using System.Diagnostics;
 
 namespace Stackd.Controllers
 {
+    /// <summary>
+    /// Author: AC 991786295
+    /// Handles the welcome page, the privacy page and the error page.
+    /// </summary>
     public class HomeController : Controller
     {
-        //AC 991786295 - services the welcome page reads from (dependency injection)
+        /// <summary>
+        /// AC 991786295 - services the welcome page reads from (dependency injection)
+        /// </summary>
         private IComponentServices _componentServices;
+        /// <summary>
+        /// Review data for the welcome page stats and latest reviews.
+        /// </summary>
         private IReviewServices _reviewServices;
+        /// <summary>
+        /// Project data for the welcome page's recent projects.
+        /// </summary>
         private IProjectServices _projectServices;
 
+        /// <summary>
+        /// Constructor injection of the services the welcome page reads from.
+        /// </summary>
         public HomeController(IComponentServices componentServices, IReviewServices reviewServices, IProjectServices projectServices)
         {
             _componentServices = componentServices;
@@ -19,7 +34,9 @@ namespace Stackd.Controllers
             _projectServices = projectServices;
         }
 
-        //AC 991786295 - welcome page: hero logos, stats, top rated, latest reviews, recent projects
+        /// <summary>
+        /// AC 991786295 - welcome page: hero logos, stats, top rated, latest reviews, recent projects
+        /// </summary>
         public IActionResult Index()
         {
             var components = _componentServices.GetComponents().ToList();
@@ -50,11 +67,17 @@ namespace Stackd.Controllers
             return View(model);
         }
 
+        /// <summary>
+        /// Shows the privacy page.
+        /// </summary>
         public IActionResult Privacy()
         {
             return View();
         }
 
+        /// <summary>
+        /// Shows the error page with the current request id.
+        /// </summary>
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

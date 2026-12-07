@@ -6,10 +6,15 @@ using System.Text;
 
 namespace Stackd.Services.Seeding
 {
-    //Anica Janjic 991799177
-    //seed data for projects users posted to their profiles
+    /// <summary>
+    /// Anica Janjic 991799177
+    /// seed data for projects users posted to their profiles
+    /// </summary>
     public static class ProjectSeedExtension
     {
+        /// <summary>
+        /// Adds the sample projects as seed data (HasData).
+        /// </summary>
         public static void SeedProjects(this ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Project>().HasData(

@@ -1,3 +1,6 @@
+// Authors: AC 991786295 and Anica Janjic 991799177
+// App startup: registers the services (dependency injection), the database, sessions and the MVC routes.
+
 using Microsoft.EntityFrameworkCore;
 using Stackd.Services;
 
@@ -12,6 +15,8 @@ builder.Services.AddDbContext<StackdDb>(option => option.UseSqlite(builder.Confi
 // AC 991786295 - register the component and review services
 builder.Services.AddScoped<IComponentServices, ComponentRepository>();
 builder.Services.AddScoped<IReviewServices, ReviewRepository>();
+// AC 991786295 - the external LLM behind its own interface (Gemini), used by ComponentRepository
+builder.Services.AddScoped<ILlmServices, GeminiLlmService>();
 
 // Anica Janjic 991799177
 //I registered the user, project and ticket services classes
